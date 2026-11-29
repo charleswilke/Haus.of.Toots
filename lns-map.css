@@ -820,6 +820,14 @@
     max-width: none;
 }
 
+.lns-angel-city-wordmark {
+    display: grid;
+    grid-template-columns: 12fr 11fr;
+    /* Match the space between Angel and City in the artwork at any width. */
+    column-gap: 4.7%;
+    width: min(100%, 282px);
+}
+
 .lns-clover-lockup {
     gap: 6px;
 }
@@ -878,7 +886,7 @@
     overflow: hidden;
 }
 
-.lns-brand-logo[src*="secret-stitchery"] {
+.lns-secret-art img {
     filter: url(#lnsSecretOnWhite);
 }
 

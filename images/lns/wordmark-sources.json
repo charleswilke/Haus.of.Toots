@@ -37,6 +37,12 @@
     "file": "elizabeth-brooke-wordmark.png",
     "source": "https://shopelizabethbrooke.com/cdn/shop/files/EB_Logo_Secondary-2-Sangria.png?v=1770564329&width=1200"
   },
+  "Emily's Stitchery": {
+    "file": "emilys-stitchery.webp",
+    "source": "https://emilysstitchery.net/cdn/shop/files/Emily_sLogoOrangewithoutlines.png?v=1721587664&width=660",
+    "displayColor": "#EF8535",
+    "layout": "Original lettering, needle, and tagline extracted from the badge and rendered in its orange."
+  },
   "Stitchers Garden": {
     "file": "stitchers-garden-original.png",
     "source": "https://media.rainpos.com/6960/Stitchers_Garden_Logo.png",

@@ -104,6 +104,8 @@ const SHOPS = [
   { name: "KC Needlepoint", url: "https://www.kcneedlepoint.com/", addr: "8050 Wornall Rd, Kansas City, MO 64114", city: "Kansas City", state: "MO", lat: 38.984, lon: -94.594 },
   { name: "The Pepper Pot", url: "https://thepepperpot.co/", addr: "Icehouse Mall, 200 Applebee St, Barrington, IL 60010", city: "Barrington", state: "IL", lat: 42.1558, lon: -88.1398 },
   { name: "Stitchers Garden", url: "https://www.stitchersgardenil.com/", addr: "1163 E Ogden Ave Ste 713, Naperville, IL 60563", city: "Naperville", state: "IL", lat: 41.7938, lon: -88.1265 },
+  // Nudge the marker east to keep the Chicago-area stops in geographic order.
+  { name: "Emily's Stitchery", url: "https://emilysstitchery.net/", addr: "1512 Shermer Rd Unit C, Northbrook, IL 60062", city: "Northbrook", state: "IL", lat: 42.1291902, lon: -87.8351615, markerOffsetX: 8 },
   { name: "Kick Ass Needlepoint", url: "https://kickassneedlepoint.com/", addr: "850 Hillwood Blvd #6, Nashville, TN 37209", city: "Nashville", state: "TN", lat: 36.131, lon: -86.858 },
   { name: "The Stitching Belle", url: "https://thestitchingbelle.com/", addr: "3518 Nebraska Ave, Nashville, TN 37205", city: "Nashville", state: "TN", lat: 36.142850, lon: -86.826146 },
   { name: "Elizabeth Brooke", url: "https://shopelizabethbrooke.com/", addr: "900 Willow Drive Suite 107, Chapel Hill, NC 27514", city: "Chapel Hill", state: "NC", lat: 35.928249, lon: -79.029824 },
@@ -179,7 +181,7 @@ const cities = [];
 for (const s of SHOPS) {
   let c = cities.find(c => c.city === s.city && c.state === s.state);
   if (!c) {
-    c = { city: s.city, state: s.state, lat: s.lat, lon: s.lon, shops: [] };
+    c = { city: s.city, state: s.state, lat: s.lat, lon: s.lon, markerOffsetX: s.markerOffsetX ?? 0, shops: [] };
     cities.push(c);
   }
   c.shops.push(s);
@@ -188,6 +190,7 @@ for (const s of SHOPS) {
 const usedHexes = new Set();
 for (const c of cities) {
   const p = project(c.lon, c.lat);
+  p.x += c.markerOffsetX;
   let best = null, bestD = Infinity;
   for (const h of hexes) {
     const key = h.row + "," + h.col;
@@ -222,6 +225,7 @@ const LABELS = {
   "Kansas City": { dx: 14,  dy: -2,  anchor: "start" },
   "Barrington":  { dx: 0,   dy: -25, anchor: "middle" },
   "Naperville":  { dx: 0,   dy: 23,  anchor: "middle" },
+  "Northbrook":  { dx: 14,  dy: -28, anchor: "start" },
   "Memphis":     { dx: -14, dy: -2, anchor: "end" },
   "Nashville":   { dx: 0,   dy: 23,  anchor: "middle" },
   "Cornelius":   { dx: 0,   dy: -25, anchor: "middle" },
