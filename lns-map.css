@@ -755,6 +755,10 @@
     object-fit: contain;
 }
 
+.lns-shop-card[data-city="larchmont"] .lns-brand-wordmark {
+    max-width: 90%;
+}
+
 /* White originals take their ink from the former dark comparison
    backdrop, while every card keeps the same white ground. */
 .lns-wordmark-tinted {
