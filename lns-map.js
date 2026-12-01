@@ -1,3 +1,5 @@
+const NEW_YORK_OUTLINE = { d: 'M83.8 0.1L83.9 3.8L83.2 7.1L84.4 10.3L84.1 13.7L82.6 17.3L83.7 22.2L83.0 23.7L85.1 26.6L84.6 38.9L84.8 40.4L81.6 52.1L81.1 66.2L82.0 67.7L78.8 69.6L79.7 71.7L85.3 73.1L86.4 72.1L91.2 72.1L93.6 71.5L97.6 68.7L97.9 70.7L100.0 71.6L95.2 74.2L85.1 78.1L80.9 78.9L78.1 78.7L76.1 79.6L74.9 76.6L76.5 71.5L72.1 69.0L66.1 65.1L65.5 63.8L63.5 63.7L61.2 60.7L61.5 58.0L59.9 56.0L57.5 53.7L0.0 53.7L0.0 49.2L8.0 43.8L9.3 41.4L11.9 39.7L10.9 36.7L9.8 36.1L9.0 31.3L16.7 29.2L23.4 29.3L26.2 29.8L29.1 31.7L31.0 31.0L36.6 31.1L40.0 29.8L43.7 26.6L46.0 26.5L46.1 21.6L47.3 18.8L44.4 16.8L45.0 14.6L50.3 11.6L52.2 9.0L58.5 3.0L64.4 0.0L73.3 0.5L83.8 0.1Z', w: 100, h: 79.6 };
+
 // Shop data for the map modal, keyed by the marker anchor slug.
 // To show a real logo, drop the file in images/lns/ and set `logo`
 // (placeholder hex initials render until then).
@@ -7,8 +9,11 @@ const LNS_SHOPS = {
         { name: 'Stitchers Memphis', addr: '5498 Poplar Ave #4, Memphis, TN 38119', url: 'https://stitchersmemphis.com/', logo: 'images/lns/stitchers-memphis.webp' }
     ]},
     // City-center coordinates for the stylized map; directions use the street address.
-    'larchmont': { city: 'Larchmont, NY', geo: { d: 'M83.8 0.1L83.9 3.8L83.2 7.1L84.4 10.3L84.1 13.7L82.6 17.3L83.7 22.2L83.0 23.7L85.1 26.6L84.6 38.9L84.8 40.4L81.6 52.1L81.1 66.2L82.0 67.7L78.8 69.6L79.7 71.7L85.3 73.1L86.4 72.1L91.2 72.1L93.6 71.5L97.6 68.7L97.9 70.7L100.0 71.6L95.2 74.2L85.1 78.1L80.9 78.9L78.1 78.7L76.1 79.6L74.9 76.6L76.5 71.5L72.1 69.0L66.1 65.1L65.5 63.8L63.5 63.7L61.2 60.7L61.5 58.0L59.9 56.0L57.5 53.7L0.0 53.7L0.0 49.2L8.0 43.8L9.3 41.4L11.9 39.7L10.9 36.7L9.8 36.1L9.0 31.3L16.7 29.2L23.4 29.3L26.2 29.8L29.1 31.7L31.0 31.0L36.6 31.1L40.0 29.8L43.7 26.6L46.0 26.5L46.1 21.6L47.3 18.8L44.4 16.8L45.0 14.6L50.3 11.6L52.2 9.0L58.5 3.0L64.4 0.0L73.3 0.5L83.8 0.1Z', w: 100, h: 79.6, x: 78.4, y: 72.7, coords: '40.93° N · 73.75° W' }, shops: [
+    'larchmont': { city: 'Larchmont, NY', geo: { ...NEW_YORK_OUTLINE, x: 78.4, y: 72.7, coords: '40.93° N · 73.75° W' }, shops: [
         { name: 'Stitch by Stitch', addr: '1953 Palmer Ave, Larchmont, NY 10538', url: 'https://stitchbystitchneedlepoint.com/', logo: 'images/lns/stitch-by-stitch-symbol.svg' }
+    ]},
+    'merrick': { city: 'Merrick, NY', geo: { ...NEW_YORK_OUTLINE, x: 81.1, y: 77.4, coords: '40.67° N · 73.55° W' }, shops: [
+        { name: 'The Needlepaint Nook', addr: '2110 Merrick Mall, Merrick, NY 11566', mapsAddr: '50 Johnston Place, Merrick, NY 11566', url: 'https://theneedlepaintnook.com/', logo: 'images/lns/needlepaint-nook-wordmark.png' }
     ]},
     // Portland city center; the shop's street address is not yet announced.
     'portland': { city: 'Portland, OR', geo: { d: 'M16.6 1.5L20.4 3.1L21.5 5.2L22.1 10.4L28.5 12.3L33.9 9.5L37.3 9.2L41.2 10.2L41.6 11.3L48.4 8.9L50.0 9.7L53.7 9.2L56.7 7.5L62.2 6.0L67.1 5.7L68.8 4.5L94.4 4.6L96.1 7.5L99.0 8.8L100.0 11.1L97.4 16.2L96.7 19.2L95.3 21.3L95.5 22.9L94.2 25.5L92.9 26.0L90.4 32.2L91.3 34.5L93.6 34.8L94.7 36.2L93.0 41.9L93.0 73.4L72.4 73.6L56.3 73.5L43.5 73.5L26.9 73.2L16.3 73.3L4.2 73.4L2.4 71.4L1.5 65.8L1.7 62.0L0.0 59.0L1.2 56.1L2.1 51.5L3.9 46.6L4.7 42.3L6.1 27.6L5.9 25.7L7.1 19.2L7.6 10.4L6.9 5.5L7.5 2.5L12.5 0.0L14.6 2.0L16.6 1.5Z', w: 100, h: 73.6, x: 23.2, y: 12.9, coords: '45.52° N · 122.68° W' }, shops: [
@@ -193,7 +198,8 @@ const lnsAddrMenu = (function () {
         mapsBtn.type = 'button';
         mapsBtn.textContent = 'Open in Maps';
         mapsBtn.addEventListener('click', () => {
-            window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(address), '_blank', 'noopener');
+            const mapsAddress = el.dataset.mapsAddress || address;
+            window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(mapsAddress), '_blank', 'noopener');
             close(true);
         });
 
@@ -342,7 +348,10 @@ const lnsAddrMenu = (function () {
         } else {
             addr.textContent = address;
         }
-        if (!shop.status) lnsAddrMenu.activate(addr);
+        if (!shop.status) {
+            if (shop.mapsAddr) addr.dataset.mapsAddress = shop.mapsAddr;
+            lnsAddrMenu.activate(addr);
+        }
         text.appendChild(addr);
 
         info.appendChild(text);

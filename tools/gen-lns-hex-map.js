@@ -35,6 +35,7 @@ const OUTLINE = [
   [-69.95, 41.9],   // Cape Cod
   [-71.4, 41.45],
   [-72.9, 41.2],    // CT shore
+  [-73.18, 40.56], // Long Island south shore
   [-73.95, 40.55],  // NYC
   [-74.1, 39.7],    // Jersey shore
   [-74.95, 38.93],  // Cape May
@@ -124,6 +125,7 @@ const SHOPS = [
   // City-center coordinates for the stylized map; directions use the street address.
   { name: "The Secret Stitchery", url: "https://shopthesecretstitchery.com/", addr: "155 W Broad St, Hopewell, NJ 08525", city: "Hopewell", state: "NJ", lat: 40.3893, lon: -74.7638 },
   { name: "Stitch by Stitch", url: "https://stitchbystitchneedlepoint.com/", addr: "1953 Palmer Ave, Larchmont, NY 10538", city: "Larchmont", state: "NY", lat: 40.9279, lon: -73.7518 },
+  { name: "The Needlepaint Nook", url: "https://theneedlepaintnook.com/", addr: "2110 Merrick Mall, Merrick, NY 11566", city: "Merrick", state: "NY", lat: 40.666058, lon: -73.551612 },
 ];
 
 // --- Projection: plate carrée scaled by cos(38.5°) on x ---
@@ -244,10 +246,11 @@ const LABELS = {
 // so the lines stay separate and clear of the neighboring hearts.
 const CALLOUTS = {
   "Larchmont":      { x: 954, y: 201, exitDx: 9, exitDy: -4, bendX: 934 },
-  "Maplewood":      { x: 954, y: 223, exitDx: 9, exitDy: -4, bendX: 934 },
-  "Hopewell":       { x: 954, y: 245, exitDx: 9, exitDy: -3, bendX: 934 },
-  "Havre de Grace": { x: 954, y: 267, exitDx: 7, exitDy: 7, bendX: 915 },
-  "Washington":     { x: 954, y: 289, exitDx: 7, exitDy: 7, bendX: 915 },
+  "Merrick":        { x: 954, y: 223, exitDx: 9, exitDy: -3, bendX: 942 },
+  "Maplewood":      { x: 954, y: 245, exitDx: 7, exitDy: 7, bendX: 934 },
+  "Hopewell":       { x: 954, y: 267, exitDx: 9, exitDy: -3, bendX: 934 },
+  "Havre de Grace": { x: 954, y: 289, exitDx: 7, exitDy: 7, bendX: 915 },
+  "Washington":     { x: 954, y: 311, exitDx: 7, exitDy: 7, bendX: 915 },
 };
 
 // --- Emit SVG ---
