@@ -24,7 +24,8 @@
   },
   "Stitch by Stitch": {
     "file": "stitch-by-stitch-wordmark.svg",
-    "source": "https://stitchbystitchneedlepoint.com/cdn/shop/files/logo_stitch-by-stitch-needlepoint-larchmont-new-york__logo-line--blue.svg?v=1682520434&width=900"
+    "source": "https://stitchbystitchneedlepoint.com/cdn/shop/files/logo_stitch-by-stitch-needlepoint-larchmont-new-york__logo-line--blue.svg?v=1682520434&width=900",
+    "layout": "Original monogram and wordmark paths displayed as separate, stacked SVGs."
   },
   "Stitches by the Sea": {
     "file": "stitches-by-the-sea.webp",
