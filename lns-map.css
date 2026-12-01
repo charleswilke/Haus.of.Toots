@@ -876,6 +876,10 @@
     margin: 0;
 }
 
+.lns-shop-card .lns-brand-lockup .lns-brand-logo-large {
+    height: 116px;
+}
+
 /* Lift the JPEG's pale paper to white without changing the mark geometry. */
 .lns-brand-wordmark[src*="nimble-needle-wordmark"] {
     filter: contrast(1.5);

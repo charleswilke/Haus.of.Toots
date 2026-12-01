@@ -112,6 +112,8 @@ const SHOPS = [
   { name: "North Myrtle Beach Needlepoint", url: "https://www.northmyrtlebeachneedlepoint.com/", addr: "211 Hwy 17 N Ste 105, North Myrtle Beach, SC 29582", city: "North Myrtle Beach", state: "SC", lat: 33.830308, lon: -78.677638 },
   { name: "The Nimble Needle", url: "https://www.atlantanimbleneedle.com/", addr: "206B Johnson Ferry Rd, Atlanta, GA 30328", city: "Atlanta", state: "GA", lat: 33.926, lon: -84.382 },
   { name: "Labors of Love Needlepoint", url: "https://laborsofloveneedlepoint.shop/", addr: "445 Plasamour Dr NE #1, Atlanta, GA 30324", city: "Atlanta", state: "GA", lat: 33.8131, lon: -84.3725 },
+  { name: "Southern Grace Needlepoint", url: "https://www.southerngraceneedlepoint.com/", addr: "8847 Alabama Hwy, Ringgold, GA 30736", city: "Ringgold", state: "GA", lat: 34.9135241, lon: -85.1206431 },
+  { name: "Stitches by the Sea", url: "https://stitchesbythesea.us/", addr: "710 E Atlantic Ave, Delray Beach, FL 33483", city: "Delray Beach", state: "FL", lat: 26.455903, lon: -80.0904197 },
   { name: "Honeysuckle Needlepoint", url: null, addr: "102 Hill St, Bridgeport, WV 26330", city: "Bridgeport", state: "WV", lat: 39.2865, lon: -80.256 },
   { name: "Mrs. Meshugga Needlepoint Shop", url: "https://www.mrsmeshugga.com/", addr: "1875 Springfield Ave, Maplewood, NJ 07040", city: "Maplewood", state: "NJ", lat: 40.729, lon: -74.2735 },
   { name: "What's the Point Needlepoint", url: "https://whatsthepoint.biz/", addr: "126 S. High St, Dublin, OH 43017", city: "Dublin", state: "OH", lat: 40.098, lon: -83.114 },
@@ -232,6 +234,8 @@ const LABELS = {
   "Chapel Hill": { dx: 14,  dy: -2,  anchor: "start" },
   "North Myrtle Beach": { dx: 14, dy: -2, anchor: "start" },
   "Atlanta":     { dx: 14,  dy: -2,  anchor: "start" },
+  "Ringgold":    { dx: 14,  dy: -2,  anchor: "start" },
+  "Delray Beach": { dx: 14, dy: -2,  anchor: "start" },
   "Bridgeport":  { dx: 0,   dy: -25, anchor: "middle" },
 };
 
