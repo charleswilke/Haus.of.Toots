@@ -1,9 +1,16 @@
+const ILLINOIS_OUTLINE = { d: 'M12.0 0.0L37.8 0.3L51.5 0.3L51.1 3.8L53.2 7.8L55.4 14.5L55.3 57.2L53.8 60.5L55.6 64.3L55.8 67.5L54.0 70.1L53.6 72.4L51.1 76.3L49.5 76.6L49.8 78.9L48.8 79.8L47.9 84.0L48.4 85.2L46.6 87.8L47.9 91.0L42.1 92.7L41.6 94.5L42.9 96.9L41.1 98.4L36.0 95.6L34.4 95.8L32.3 99.0L33.0 100.0L30.8 99.8L27.7 94.6L28.8 93.5L27.7 90.0L27.7 87.2L23.2 83.3L21.6 83.7L20.1 81.4L16.0 77.7L16.1 74.8L18.4 70.2L18.1 68.5L19.4 66.3L17.5 65.0L14.4 64.2L12.8 65.9L11.7 64.8L10.8 58.9L6.2 55.0L1.9 50.3L0.2 44.8L0.0 41.1L1.2 38.6L1.4 35.3L5.3 33.3L5.7 30.5L7.5 28.7L7.8 25.6L5.5 23.0L6.4 19.8L11.8 18.9L16.2 16.7L16.6 13.9L18.4 12.7L19.0 9.2L18.6 6.9L15.5 5.2L15.1 3.3L12.0 0.0Z', w: 55.8, h: 100 };
 const NEW_YORK_OUTLINE = { d: 'M83.8 0.1L83.9 3.8L83.2 7.1L84.4 10.3L84.1 13.7L82.6 17.3L83.7 22.2L83.0 23.7L85.1 26.6L84.6 38.9L84.8 40.4L81.6 52.1L81.1 66.2L82.0 67.7L78.8 69.6L79.7 71.7L85.3 73.1L86.4 72.1L91.2 72.1L93.6 71.5L97.6 68.7L97.9 70.7L100.0 71.6L95.2 74.2L85.1 78.1L80.9 78.9L78.1 78.7L76.1 79.6L74.9 76.6L76.5 71.5L72.1 69.0L66.1 65.1L65.5 63.8L63.5 63.7L61.2 60.7L61.5 58.0L59.9 56.0L57.5 53.7L0.0 53.7L0.0 49.2L8.0 43.8L9.3 41.4L11.9 39.7L10.9 36.7L9.8 36.1L9.0 31.3L16.7 29.2L23.4 29.3L26.2 29.8L29.1 31.7L31.0 31.0L36.6 31.1L40.0 29.8L43.7 26.6L46.0 26.5L46.1 21.6L47.3 18.8L44.4 16.8L45.0 14.6L50.3 11.6L52.2 9.0L58.5 3.0L64.4 0.0L73.3 0.5L83.8 0.1Z', w: 100, h: 79.6 };
 
 // Shop data for the map modal, keyed by the marker anchor slug.
 // To show a real logo, drop the file in images/lns/ and set `logo`
 // (placeholder hex initials render until then).
 const LNS_SHOPS = {
+    'fairhope': { city: 'Fairhope, AL', geo: { d: 'M19.7 0.0L50.7 0.3L53.9 18.4L58.2 45.0L60.3 50.9L62.2 54.3L61.4 56.3L63.5 57.6L60.5 60.3L60.5 62.9L59.0 66.5L60.7 72.8L59.5 78.3L61.4 84.1L52.7 84.2L15.4 84.2L14.8 87.0L18.8 91.0L18.1 94.5L19.5 96.2L16.9 99.3L14.5 100.0L10.0 96.5L9.5 91.4L8.2 90.8L6.5 94.7L5.9 98.5L1.4 97.5L0.0 65.3L4.1 25.3L6.6 2.3L4.8 0.1L19.7 0.0Z', w: 63.5, h: 100, x: 10.1, y: 94.2, coords: '30.52° N · 87.90° W' }, shops: [
+        { name: 'Swanky Stitch', addr: '108 N Section Street, Fairhope, AL 36532', status: 'New location in January 2027', url: 'https://shopswankystitch.com/', logo: 'images/lns/swanky-stitch.webp' }
+    ]},
+    'chicago': { city: 'Chicago, IL', geo: { ...ILLINOIS_OUTLINE, x: 53.6, y: 10.6, coords: '41.93° N · 87.65° W' }, shops: [
+        { name: "Bubby's Needlepoint", addr: '2428 N Lincoln Ave, Chicago, IL 60614', status: 'Opening early 2027', url: 'https://bubbysneedlepoint.com/', logo: 'images/lns/bubbys-needlepoint.webp' }
+    ]},
     // Memphis city center; directions use the shop's street address.
     'memphis': { city: 'Memphis, TN', geo: { d: 'M26.1 2.6L26.0 0.0L28.5 0.6L43.1 0.3L55.9 0.9L58.2 0.7L66.8 1.2L76.7 1.3L100.0 1.3L99.5 4.6L97.3 5.3L95.9 8.0L93.8 7.4L89.2 10.2L88.9 8.8L87.3 9.7L84.8 12.9L81.8 13.7L78.9 15.9L75.8 16.0L72.9 18.1L72.0 20.4L69.7 20.7L69.4 24.1L54.5 24.2L34.2 23.9L24.4 24.0L21.3 24.0L0.0 24.0L1.1 23.6L2.3 21.1L2.1 17.7L4.3 15.3L4.6 13.1L6.3 12.4L6.7 9.7L9.0 6.1L8.9 2.6L10.3 2.6L11.7 2.4L26.1 2.6Z', w: 100, h: 24.2, x: 3, y: 21.8, coords: '35.15° N · 90.05° W' }, shops: [
         { name: 'Stitchers Memphis', addr: '5498 Poplar Ave #4, Memphis, TN 38119', url: 'https://stitchersmemphis.com/', logo: 'images/lns/stitchers-memphis.webp' }
@@ -56,13 +63,13 @@ const LNS_SHOPS = {
     'kansas-city': { city: 'Kansas City, MO', geo: { d: 'M0.1 0.5L60.5 0.0L62.2 1.4L63.6 3.9L65.2 4.5L63.8 8.3L65.9 16.8L75.7 26.4L76.5 32.2L77.7 33.3L80.4 31.6L84.8 33.7L83.3 36.1L83.7 38.3L80.9 43.4L81.2 45.9L87.4 50.5L87.2 52.2L88.8 51.7L93.8 55.8L93.8 58.8L95.2 61.5L93.7 63.6L95.8 68.3L97.1 69.2L97.6 67.8L100.0 69.7L98.3 77.1L95.9 76.3L94.8 79.3L94.2 77.2L93.1 77.2L93.9 81.0L92.3 82.3L93.5 83.3L91.1 83.3L92.5 85.9L91.1 87.8L80.8 88.2L85.3 83.0L85.5 80.8L84.2 78.6L17.2 78.6L17.7 27.9L14.0 26.7L13.3 23.7L10.0 20.7L12.2 16.6L13.4 16.9L12.6 13.9L9.5 14.1L5.2 10.8L5.7 9.5L2.3 5.7L1.1 2.7L1.7 1.4L0.0 1.6L0.1 0.5Z', w: 100, h: 88.2, x: 17.6, y: 31.1, coords: '38.98° N · 94.59° W' }, shops: [
         { name: 'KC Needlepoint', addr: '8050 Wornall Rd, Kansas City, MO 64114', url: 'https://www.kcneedlepoint.com/', logo: 'images/lns/kc-needlepoint.webp' }
     ]},
-    'barrington': { city: 'Barrington, IL', geo: { d: 'M12.0 0.0L37.8 0.3L51.5 0.3L51.1 3.8L53.2 7.8L55.4 14.5L55.3 57.2L53.8 60.5L55.6 64.3L55.8 67.5L54.0 70.1L53.6 72.4L51.1 76.3L49.5 76.6L49.8 78.9L48.8 79.8L47.9 84.0L48.4 85.2L46.6 87.8L47.9 91.0L42.1 92.7L41.6 94.5L42.9 96.9L41.1 98.4L36.0 95.6L34.4 95.8L32.3 99.0L33.0 100.0L30.8 99.8L27.7 94.6L28.8 93.5L27.7 90.0L27.7 87.2L23.2 83.3L21.6 83.7L20.1 81.4L16.0 77.7L16.1 74.8L18.4 70.2L18.1 68.5L19.4 66.3L17.5 65.0L14.4 64.2L12.8 65.9L11.7 64.8L10.8 58.9L6.2 55.0L1.9 50.3L0.2 44.8L0.0 41.1L1.2 38.6L1.4 35.3L5.3 33.3L5.7 30.5L7.5 28.7L7.8 25.6L5.5 23.0L6.4 19.8L11.8 18.9L16.2 16.7L16.6 13.9L18.4 12.7L19.0 9.2L18.6 6.9L15.5 5.2L15.1 3.3L12.0 0.0Z', w: 55.8, h: 100, x: 46.8, y: 6.4, coords: '42.16° N · 88.14° W' }, shops: [
+    'barrington': { city: 'Barrington, IL', geo: { ...ILLINOIS_OUTLINE, x: 46.8, y: 6.4, coords: '42.16° N · 88.14° W' }, shops: [
         { name: 'The Pepper Pot', addr: 'Icehouse Mall, 200 Applebee St, Barrington, IL 60010', url: 'https://thepepperpot.co/', logo: 'images/lns/pepper-pot.webp' }
     ]},
-    'naperville': { city: 'Naperville, IL', geo: { d: 'M12.0 0.0L37.8 0.3L51.5 0.3L51.1 3.8L53.2 7.8L55.4 14.5L55.3 57.2L53.8 60.5L55.6 64.3L55.8 67.5L54.0 70.1L53.6 72.4L51.1 76.3L49.5 76.6L49.8 78.9L48.8 79.8L47.9 84.0L48.4 85.2L46.6 87.8L47.9 91.0L42.1 92.7L41.6 94.5L42.9 96.9L41.1 98.4L36.0 95.6L34.4 95.8L32.3 99.0L33.0 100.0L30.8 99.8L27.7 94.6L28.8 93.5L27.7 90.0L27.7 87.2L23.2 83.3L21.6 83.7L20.1 81.4L16.0 77.7L16.1 74.8L18.4 70.2L18.1 68.5L19.4 66.3L17.5 65.0L14.4 64.2L12.8 65.9L11.7 64.8L10.8 58.9L6.2 55.0L1.9 50.3L0.2 44.8L0.0 41.1L1.2 38.6L1.4 35.3L5.3 33.3L5.7 30.5L7.5 28.7L7.8 25.6L5.5 23.0L6.4 19.8L11.8 18.9L16.2 16.7L16.6 13.9L18.4 12.7L19.0 9.2L18.6 6.9L15.5 5.2L15.1 3.3L12.0 0.0Z', w: 55.8, h: 100, x: 47, y: 13, coords: '41.79° N · 88.13° W' }, shops: [
+    'naperville': { city: 'Naperville, IL', geo: { ...ILLINOIS_OUTLINE, x: 47, y: 13, coords: '41.79° N · 88.13° W' }, shops: [
         { name: 'Stitchers Garden', addr: '1163 E Ogden Ave Ste 713, Naperville, IL 60563', url: 'https://www.stitchersgardenil.com/', logo: 'images/lns/stitchers-garden.webp' }
     ]},
-    'northbrook': { city: 'Northbrook, IL', geo: { d: 'M12.0 0.0L37.8 0.3L51.5 0.3L51.1 3.8L53.2 7.8L55.4 14.5L55.3 57.2L53.8 60.5L55.6 64.3L55.8 67.5L54.0 70.1L53.6 72.4L51.1 76.3L49.5 76.6L49.8 78.9L48.8 79.8L47.9 84.0L48.4 85.2L46.6 87.8L47.9 91.0L42.1 92.7L41.6 94.5L42.9 96.9L41.1 98.4L36.0 95.6L34.4 95.8L32.3 99.0L33.0 100.0L30.8 99.8L27.7 94.6L28.8 93.5L27.7 90.0L27.7 87.2L23.2 83.3L21.6 83.7L20.1 81.4L16.0 77.7L16.1 74.8L18.4 70.2L18.1 68.5L19.4 66.3L17.5 65.0L14.4 64.2L12.8 65.9L11.7 64.8L10.8 58.9L6.2 55.0L1.9 50.3L0.2 44.8L0.0 41.1L1.2 38.6L1.4 35.3L5.3 33.3L5.7 30.5L7.5 28.7L7.8 25.6L5.5 23.0L6.4 19.8L11.8 18.9L16.2 16.7L16.6 13.9L18.4 12.7L19.0 9.2L18.6 6.9L15.5 5.2L15.1 3.3L12.0 0.0Z', w: 55.8, h: 100, x: 51.1, y: 6.9, coords: '42.13° N · 87.84° W' }, shops: [
+    'northbrook': { city: 'Northbrook, IL', geo: { ...ILLINOIS_OUTLINE, x: 51.1, y: 6.9, coords: '42.13° N · 87.84° W' }, shops: [
         { name: "Emily's Stitchery", addr: '1512 Shermer Rd Unit C, Northbrook, IL 60062', url: 'https://emilysstitchery.net/', logo: 'images/lns/emilys-stitchery.webp' }
     ]},
     'nashville': { city: 'Nashville, TN', geo: { d: 'M6.6 9.7L8.2 8.0L7.1 6.1L9.0 6.1L8.0 5.3L9.2 4.3L8.9 2.6L26.0 2.6L25.9 0.0L28.3 0.6L43.9 0.4L76.4 1.4L100.0 0.9L98.9 3.9L99.3 4.8L97.0 5.4L95.6 7.8L94.4 8.1L93.5 7.4L91.9 8.0L89.5 10.3L88.6 8.7L86.4 10.8L85.4 10.7L84.5 12.9L82.6 13.0L78.8 15.8L74.2 16.5L72.6 18.1L72.6 19.6L69.5 20.7L69.1 24.1L0.0 24.0L2.8 21.9L1.7 19.7L2.7 18.4L1.5 18.5L1.6 17.9L2.6 17.1L2.9 18.2L3.2 16.0L4.5 16.6L4.2 15.3L5.3 14.8L4.0 13.6L7.0 12.0L6.2 11.6L6.5 11.0L7.5 11.3L6.6 9.7Z', w: 100, h: 24.1, x: 39.8, y: 7.8, coords: '36.13° N · 86.86° W' }, shops: [
@@ -104,7 +111,7 @@ const lnsShopLinkHints = (function () {
     let nextId = 0;
 
     function activate(link) {
-        const linkName = link.textContent.trim();
+        const linkName = (link.getAttribute('aria-label') || link.textContent).trim();
         const shopName = linkName.replace(/\s*\(opens in a new tab\)$/, '');
         link.setAttribute('aria-label', linkName);
         // Position the hint on the name without shrinking the stretched
@@ -333,11 +340,18 @@ const lnsAddrMenu = (function () {
         }
         text.appendChild(name);
 
+        if (shop.status && shop.addr) {
+            const status = document.createElement('p');
+            status.className = 'lns-shop-status';
+            status.textContent = shop.status;
+            text.appendChild(status);
+        }
+
         const addr = document.createElement('p');
         addr.className = 'lns-modal-shop-addr';
         // Keep "City, ST ZIP" in one piece: if the address wraps,
         // it breaks before the city, never inside it.
-        const address = shop.status || shop.addr;
+        const address = shop.addr || shop.status;
         const cut = address.indexOf(', ');
         if (cut > -1) {
             addr.append(address.slice(0, cut + 2));
@@ -348,7 +362,7 @@ const lnsAddrMenu = (function () {
         } else {
             addr.textContent = address;
         }
-        if (!shop.status) {
+        if (shop.addr) {
             if (shop.mapsAddr) addr.dataset.mapsAddress = shop.mapsAddr;
             lnsAddrMenu.activate(addr);
         }

@@ -696,6 +696,14 @@
     cursor: default;
 }
 
+.lns-shop-status {
+    display: block;
+    margin: 0 0 0.2rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
 .lns-address-text,
 .lns-card-address .lns-card-addr,
 .lns-card-address .lns-card-city {
@@ -764,8 +772,7 @@
 .lns-wordmark-tinted {
     width: 100%;
     height: 52px;
-    background: #536c68;
-    mask: var(--lns-wordmark) center / contain no-repeat;
+    filter: url(#lnsSageInk);
 }
 
 .lns-brand-combined {
@@ -802,6 +809,16 @@
     width: calc(100% - 77px);
     min-width: 0;
     max-height: 80px;
+}
+
+.lns-swanky-lockup {
+    gap: 16px;
+}
+
+.lns-swanky-lockup :is(.lns-brand-mark, .lns-brand-wordmark) {
+    width: auto;
+    height: 88px;
+    max-height: 88px;
 }
 
 /* Frame the original artwork without redrawing its flowers or lettering.

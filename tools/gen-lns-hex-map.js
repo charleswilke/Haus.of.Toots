@@ -126,6 +126,8 @@ const SHOPS = [
   { name: "The Secret Stitchery", url: "https://shopthesecretstitchery.com/", addr: "155 W Broad St, Hopewell, NJ 08525", city: "Hopewell", state: "NJ", lat: 40.3893, lon: -74.7638 },
   { name: "Stitch by Stitch", url: "https://stitchbystitchneedlepoint.com/", addr: "1953 Palmer Ave, Larchmont, NY 10538", city: "Larchmont", state: "NY", lat: 40.9279, lon: -73.7518 },
   { name: "The Needlepaint Nook", url: "https://theneedlepaintnook.com/", addr: "2110 Merrick Mall, Merrick, NY 11566", city: "Merrick", state: "NY", lat: 40.666058, lon: -73.551612 },
+  { name: "Swanky Stitch", url: "https://shopswankystitch.com/", addr: "108 N Section Street, Fairhope, AL 36532", city: "Fairhope", state: "AL", lat: 30.523, lon: -87.9033 },
+  { name: "Bubby's Needlepoint", url: "https://bubbysneedlepoint.com/", addr: "2428 N Lincoln Ave, Chicago, IL 60614", city: "Chicago", state: "IL", lat: 41.926, lon: -87.6515 },
 ];
 
 // --- Projection: plate carrée scaled by cos(38.5°) on x ---
@@ -230,8 +232,10 @@ const LABELS = {
   "Barrington":  { dx: 0,   dy: -25, anchor: "middle" },
   "Naperville":  { dx: 0,   dy: 23,  anchor: "middle" },
   "Northbrook":  { dx: 14,  dy: -28, anchor: "start" },
+  "Chicago":     { dx: 14,  dy: -2,  anchor: "start" },
   "Memphis":     { dx: -14, dy: -2, anchor: "end" },
   "Nashville":   { dx: 0,   dy: 23,  anchor: "middle" },
+  "Fairhope":    { dx: 0,   dy: 23,  anchor: "middle" },
   "Cornelius":   { dx: 0,   dy: -25, anchor: "middle" },
   "Chapel Hill": { dx: 14,  dy: -2,  anchor: "start" },
   "North Myrtle Beach": { dx: 14, dy: -2, anchor: "start" },

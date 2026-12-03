@@ -3,6 +3,24 @@
     "file": "angel-city-wordmark.png",
     "source": "https://angelcitystitchery.com/cdn/shop/files/Angel-City-Stitchery-website-logo-full-color-rgb-900px.png?v=1771011231&width=900"
   },
+  "Bubby's Needlepoint": {
+    "file": "bubbys-needlepoint.webp",
+    "source": "https://bubbysneedlepoint.com/cdn/shop/files/WHITE_LOGO.png?v=1792693509",
+    "displayColor": "#412122",
+    "mark": {
+      "file": "bubbys-mark.webp",
+      "source": "https://bubbysneedlepoint.com/cdn/shop/files/logoiconbackground_chocolate.png?v=1794517756"
+    }
+  },
+  "Swanky Stitch": {
+    "file": "swanky-stitch-wordmark.svg",
+    "source": "https://shopswankystitch.com/cdn/shop/files/Swanky_4.svg?v=1791764298",
+    "method": "Original lettering paths isolated from the homepage banner",
+    "mark": {
+      "file": "swanky-stitch.webp",
+      "source": "https://shopswankystitch.com/cdn/shop/files/Swanky_logo_2048_x_2048_px_1.svg?v=1791762633"
+    }
+  },
   "Cotswold Needlepoint": {
     "file": "cotswold-wordmark.png",
     "source": "https://cotswoldneedlepoint.com/cdn/shop/files/Cotswold_Logo_1.png?v=1788459736&width=900"
