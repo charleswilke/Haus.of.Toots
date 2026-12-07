@@ -16,7 +16,7 @@
 
 /* One shared frame, two equal storefronts. The Costco card keeps a clean,
    physical edge against the softer toy-catalog half. */
-.village-feature-section { padding: calc(1.5rem + 8px) 0 1.5rem; }
+.village-feature-section { padding: 0.75rem 0 1.5rem; }
 
 .village-feature {
     --toys-pink: #bf466e;
@@ -378,7 +378,7 @@
 /* Keep the ticker and collection cards in view on desktop. Cap the artwork
    instead of letting wider columns keep making the feature taller. */
 @media (min-width: 1100px) {
-    .village-feature-section { padding-block: calc(1rem + 8px) 1rem; }
+    .village-feature-section { padding-bottom: 1rem; }
     .toys-copy {
         display: grid;
         grid-template-columns: max-content;
@@ -465,7 +465,7 @@
 
 @media (max-width: 700px) {
     .toys-ribbon { height: 66px; }
-    .village-feature-section { padding: 1rem 0; }
+    .village-feature-section { padding-bottom: 1rem; }
     .village-feature-section > .container { padding-inline: 16px; }
     .village-feature-grid { grid-template-columns: minmax(0, 1fr); }
     .costco-feature { order: -1; border-radius: 22px 0 0 0; }

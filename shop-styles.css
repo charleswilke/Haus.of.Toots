@@ -108,10 +108,57 @@
     max-width: 200px;
 }
 
+.home-free-shipping {
+    position: relative;
+    width: fit-content;
+    margin: 8px auto 0;
+    padding: 0.625rem 1.5rem;
+    border: 1px solid rgba(232, 85, 99, 0.3);
+    border-top: 0;
+    border-radius: 0 0 18px 18px;
+    background: var(--coral-primary);
+    color: #fff1df;
+    box-shadow: 0 3px 0 rgba(255, 107, 122, 0.16);
+    text-align: center;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.home-free-shipping::after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border: 1px dashed rgba(255, 241, 223, 0.65);
+    border-top: 0;
+    border-radius: 0 0 14px 14px;
+    pointer-events: none;
+}
+
+@media (max-width: 808px) {
+    .home-free-shipping {
+        width: auto;
+        margin-inline: 1rem;
+        padding-inline: 0.5rem;
+        font-size: 0.9375rem;
+    }
+
+    /* Leave room for the cart tab when it drops beneath the compact nav. */
+    .nav-cart-peek.has-items ~ .home-free-shipping {
+        margin-inline-end: var(--home-cart-clearance, 10rem);
+    }
+}
+
+@media (max-width: 640px) {
+    .home-free-shipping {
+        --home-cart-clearance: 8.5rem;
+        margin-top: 0;
+    }
+}
+
 /* ===================================
    SHIPPING NOTICE POSTCARD (temporary)
-   Airmail-striped card between the hero and the ticker. Remove along
-   with the ShippingNotice block in shared-components.js after the trip.
+   Airmail-striped card above the hero. Remove along with the
+   ShippingNotice block in shared-components.js after the trip.
    =================================== */
 
 /* Sits above the hero; the hero's own top padding supplies the gap below */
@@ -2744,8 +2791,7 @@ body[data-title-collection] .series-copy .hero-title .highlight {
     cursor: not-allowed;
 }
 
-/* "Choose Stickers to Continue" - the disabled prompt keeps a dashed
-   outline so it reads as a placeholder rather than a dead button. */
+/* The disabled mesh prompt uses a dashed placeholder outline. */
 .product-detail-select-prompt,
 .product-detail-select-prompt:disabled {
     background: rgba(255, 255, 255, 0.7);
@@ -3113,31 +3159,18 @@ body[data-title-collection] .series-copy .hero-title .highlight {
     grid-column: 1 / -1;
 }
 
-.sticker-selection-intro {
-    display: none;
-}
-
-.sticker-selection-intro h2 {
-    margin: 0 0 0.35rem;
-    font-family: var(--font-display);
-    font-size: 1.3rem;
-    font-weight: 400;
-    line-height: 1.25;
-    color: var(--neutral-dark);
-}
-
-.sticker-selection-intro p {
-    margin: 0;
+.sticker-selection-instructions,
+.sticker-purchase-summary {
     font-size: 0.9rem;
     line-height: 1.45;
-    color: var(--neutral-dark);
+}
+
+.sticker-purchase-summary:not(:empty) {
+    margin-bottom: 0.5rem;
+    font-weight: 600;
 }
 
 @media (min-width: 768px) {
-    .sticker-selection-intro {
-        display: block;
-    }
-
     /* Give names the full card width; price and quantity form a second row. */
     .product-detail-price-row-sticker {
         grid-template-columns: minmax(0, 1fr) auto;
