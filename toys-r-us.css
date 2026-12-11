@@ -508,55 +508,6 @@
     height: auto;
     overflow: visible;
 }
-/* Silver SVG links and the sign pivot together from the top of the window. */
-.flash-card-sign {
-    --flash-sign-drop: 15px;
-    position: absolute;
-    z-index: 1;
-    inset: 0 0 auto;
-    width: min(64%, 230px);
-    margin-inline: auto;
-    padding-top: var(--flash-sign-drop);
-    pointer-events: none;
-    transform-origin: top center;
-}
-.flash-card-sign::before,
-.flash-card-sign::after {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    top: 0;
-    width: clamp(6px, 3.5%, 8px);
-    height: calc(var(--flash-sign-drop) + 12%);
-    background: url('images/tootsies-sign-chain.svg') center / 100% 100% no-repeat;
-    filter: drop-shadow(.5px .75px .5px rgb(35 31 39 / 50%));
-    transform: translateX(-50%);
-}
-.flash-card-sign::before { left: 20%; }
-.flash-card-sign::after { left: 80%; }
-
-.flash-card-wordmark {
-    display: block;
-    width: 100%;
-    height: auto;
-    filter:
-        drop-shadow(1.5px 0 0 var(--cream))
-        drop-shadow(-1.5px 0 0 var(--cream))
-        drop-shadow(0 1.5px 0 var(--cream))
-        drop-shadow(0 -1.5px 0 var(--cream))
-        drop-shadow(0 3px 3px rgb(65 39 62 / 25%));
-}
-@keyframes flash-sign-sway {
-    0%, 100% { transform: perspective(420px) rotateX(0deg); }
-    38% { transform: perspective(420px) rotateX(20deg); }
-    75% { transform: perspective(420px) rotateX(-5deg); }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    .collection-card-flash:is(:hover, :focus-visible) .flash-card-sign {
-        animation: flash-sign-sway 950ms ease-in-out;
-    }
-}
 /* A town welcome sign sits in the foreground of the Village storefronts. */
 .village-welcome-sign {
     position: absolute;
