@@ -219,13 +219,13 @@ const SharedComponents = {
                     <span id="cartTotal" class="cart-total-amount">$0.00</span>
                 </div>${ShippingNotice.cartNote()}
                 <button id="clearCartBtn" class="clear-cart-btn">Clear Cart</button>
-                <a href="/" id="checkoutBtn" class="checkout-btn">
+                <button type="button" id="checkoutBtn" class="checkout-btn">
                     <span>Proceed to Checkout</span>
                     <svg class="needle-icon" width="20" height="20" viewBox="0 0 24 24">
                         <line x1="4" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                         <circle cx="2" cy="12" r="2" fill="currentColor"/>
                     </svg>
-                </a>
+                </button>
             </div>
         </div>
     </div>`;
@@ -258,6 +258,85 @@ const SharedComponents = {
                 el.outerHTML = html;
             }
         });
+    }
+};
+
+// Both cart drawers and Buy it now share one checkout at a time. Lock before
+// checking inventory and stay locked until navigation or a failed attempt.
+const StoreCheckout = {
+    pending: null,
+
+    bindCart(refreshInventory, openCart) {
+        const button = document.getElementById('checkoutBtn');
+        button?.addEventListener('click', () => this.start(button, async () => {
+            const items = cartManager.getItems().map(({ variantId, quantity, productTitle }) =>
+                ({ variantId, quantity, productTitle }));
+            if (!items.length) {
+                alert('Your cart is empty!');
+                return;
+            }
+
+            const inventory = await refreshInventory({ forceRefresh: true });
+            const current = cartManager.getItems();
+            if (items.length !== current.length || items.some((item, i) =>
+                item.variantId !== current[i].variantId || item.quantity !== current[i].quantity)) {
+                alert('Your cart changed. Please review it and try again.');
+                return;
+            }
+
+            const issues = [];
+            for (const item of items) {
+                const limit = getVariantInventoryLimit(inventory[item.variantId]);
+                if (limit === 0) {
+                    issues.push(`${item.productTitle} is no longer available.`);
+                } else if (limit !== null && item.quantity > limit) {
+                    issues.push(`${item.productTitle} only has ${limit} available right now.`);
+                }
+            }
+            if (issues.length) {
+                openCart();
+                alert(issues.join('\n'));
+                return;
+            }
+
+            return items.map(({ variantId, quantity }) => ({ variantId, quantity }));
+        }));
+    },
+
+    async start(button, prepareItems, canRetry = () => true) {
+        if (this.pending || button.disabled) return;
+        const original = button.innerHTML;
+        this.pending = button;
+        button.disabled = true;
+        button.textContent = 'Heading to checkout…';
+
+        const reset = () => {
+            this.pending = null;
+            button.innerHTML = original;
+            button.disabled = !canRetry();
+        };
+
+        try {
+            const items = await prepareItems();
+            if (!items?.length || !button.isConnected) {
+                reset();
+                return;
+            }
+
+            const checkout = await shopifyClient.createCheckout(items);
+            if (!checkout.webUrl) throw new Error('Missing checkout URL');
+            window.location.href = checkout.webUrl;
+            // Back can restore this exact DOM, including the disabled button.
+            window.addEventListener('pageshow', function onReturn(event) {
+                if (!event.persisted) return;
+                window.removeEventListener('pageshow', onReturn);
+                reset();
+            });
+        } catch (error) {
+            reset();
+            console.error('Checkout error:', error);
+            alert('Sorry, there was an error starting checkout. Please try again.');
+        }
     }
 };
 

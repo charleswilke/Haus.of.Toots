@@ -252,25 +252,34 @@ class HomeApp extends ShopApp {
 
     // ─── Helpers ──────────────────────────────────────────────────────────────
 
-    matchesMeshAndStock(product, mesh, inStockOnly) {
-        const variants = product.variants?.edges || [];
+    // The grid and the purchase picker must agree on which options match.
+    // A product-level mesh tag is only a fallback for unsized variants.
+    matchingVariants(product, mesh, inStockOnly) {
+        let variants = (product.variants?.edges || []).map(edge => edge.node).filter(Boolean);
         if (mesh) {
-            const sizedVariants = variants
-                .filter(({ node }) => node)
-                .map(({ node }) => ({ variant: node, sizes: this.getVariantMeshSizes(node) }))
-                .filter(({ sizes }) => sizes.length);
-
-            if (sizedVariants.length) {
-                return sizedVariants.some(({ variant, sizes }) =>
-                    sizes.includes(mesh) && (!inStockOnly || this.isVariantInStock(variant))
-                );
+            if (variants.some(variant => this.getVariantMeshSizes(variant).length)) {
+                variants = variants.filter(variant => this.getVariantMeshSizes(variant).includes(mesh));
+            } else {
+                const taggedSize = String(this.getProductMeshTag(product) || '').match(/\d+/)?.[0];
+                if (taggedSize !== mesh) return [];
             }
-
-            const taggedSize = String(this.getProductMeshTag(product) || '').match(/\d+/)?.[0];
-            if (taggedSize !== mesh) return false;
         }
+        return inStockOnly ? variants.filter(variant => this.isVariantInStock(variant)) : variants;
+    }
 
-        return !inStockOnly || variants.some(({ node }) => this.isVariantInStock(node));
+    matchesMeshAndStock(product, mesh, inStockOnly) {
+        return (!mesh && !inStockOnly) || this.matchingVariants(product, mesh, inStockOnly).length > 0;
+    }
+
+    getDefaultVariant(product) {
+        const mesh = this.meshFilter?.querySelector(':checked')?.value;
+        const inStockOnly = this.inStockFilter?.getAttribute('aria-pressed') === 'true';
+        const fallback = super.getDefaultVariant(product);
+        // Keep sticker quantity pickers unselected. Recommendations may fall
+        // outside the filtered grid and still need a usable default.
+        if (!fallback || (!mesh && !inStockOnly)) return fallback;
+        const matches = this.matchingVariants(product, mesh, inStockOnly);
+        return matches.find(variant => variant.availableForSale) || matches[0] || fallback;
     }
 
     isVariantInStock(variant) {

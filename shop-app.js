@@ -476,13 +476,7 @@ class ShopApp {
         const clearCartBtn = document.getElementById('clearCartBtn');
         clearCartBtn.addEventListener('click', () => this.handleClearCart());
 
-        // Checkout button — prevent the default <a> navigation on the shop page
-        // so the async Shopify cart creation can complete before redirecting.
-        const checkoutBtn = document.getElementById('checkoutBtn');
-        checkoutBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            this.handleCheckout();
-        });
+        StoreCheckout.bindCart(options => this.refreshCartInventoryUI(options), () => this.openCart());
 
         // Subscribe to cart changes
         cartManager.subscribe(() => this.updateCartUI());
@@ -1073,100 +1067,12 @@ class ShopApp {
         return inventoryMap;
     }
 
-    async validateCartInventory(options = {}) {
-        const items = cartManager.getItems();
-        if (items.length === 0) {
-            return { valid: true, issues: [] };
-        }
-
-        const inventoryMap = await this.refreshCartInventoryUI(options);
-        const issues = items.reduce((results, item) => {
-            const inventoryRecord = inventoryMap[item.variantId];
-            const limit = getVariantInventoryLimit(inventoryRecord);
-
-            if (limit === null) {
-                return results;
-            }
-
-            if (limit <= 0 || inventoryRecord?.availableForSale === false) {
-                results.push(`${item.productTitle} is no longer available.`);
-                return results;
-            }
-
-            if (item.quantity > limit) {
-                results.push(`${item.productTitle} only has ${limit} available right now.`);
-            }
-
-            return results;
-        }, []);
-
-        return {
-            valid: issues.length === 0,
-            issues,
-            inventoryMap
-        };
-    }
-
     /**
      * Handle clear cart
      */
     handleClearCart() {
         if (confirm('Are you sure you want to clear your cart?')) {
             cartManager.clearCart();
-        }
-    }
-
-    resetCheckoutButton(checkoutBtn) {
-        checkoutBtn.disabled = false;
-        checkoutBtn.innerHTML = `
-            <span>Proceed to Checkout</span>
-            <svg class="needle-icon" width="20" height="20" viewBox="0 0 24 24">
-                <line x1="4" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                <circle cx="2" cy="12" r="2" fill="currentColor"/>
-            </svg>
-        `;
-    }
-
-    /**
-     * Handle checkout
-     */
-    async handleCheckout() {
-        const checkoutBtn = document.getElementById('checkoutBtn');
-        const items = cartManager.getItems();
-
-        if (items.length === 0) {
-            alert('Your cart is empty!');
-            return;
-        }
-
-        // Disable button and show loading
-        checkoutBtn.disabled = true;
-        checkoutBtn.innerHTML = '<span>Processing...</span>';
-
-        try {
-            const validationResult = await this.validateCartInventory({ forceRefresh: true });
-            if (!validationResult.valid) {
-                this.openCart();
-                alert(validationResult.issues.join('\n'));
-                this.resetCheckoutButton(checkoutBtn);
-                return;
-            }
-
-            // Format line items for Shopify
-            const lineItems = items.map(item => ({
-                variantId: item.variantId,
-                quantity: item.quantity
-            }));
-
-            // Create checkout
-            const checkout = await shopifyClient.createCheckout(lineItems);
-
-            // Redirect to Shopify checkout
-            window.location.href = checkout.webUrl;
-        } catch (error) {
-            console.error('Checkout error:', error);
-            alert('Sorry, there was an error creating your checkout. Please try again.');
-            this.resetCheckoutButton(checkoutBtn);
         }
     }
 
@@ -1540,7 +1446,7 @@ class ShopApp {
 
         const canAdd = selectedVariant?.availableForSale && selectedVariant?.id
             && !(this.isStickerProduct(product) && (product.variants?.edges?.length || 0) > 1);
-        const image = product.images?.edges?.[0]?.node;
+        const image = selectedVariant?.image?.url ? selectedVariant.image : product.images?.edges?.[0]?.node;
         const optionValue = selectedVariant?.selectedOptions?.[0]?.value;
         const showOption = optionValue && !/^default title$/i.test(optionValue);
         const label = this.isVariantPreorder(selectedVariant) ? 'Preorder' : 'Add to cart';
@@ -2468,14 +2374,13 @@ ${preorderNote}                </div>
         };
     }
 
-    applyModalInventoryState(state, { quantityValue, quantityButtons, addToCartBtn, stockNote }) {
+    applyModalInventoryState(state, { quantityValue, quantityButtons, addToCartBtn, buyNowBtn, stockNote }) {
         if (quantityValue) {
             quantityValue.textContent = String(state.selectedQuantity);
         }
 
-        const buyNowBtn = document.querySelector('.product-detail-buy-now');
         if (buyNowBtn) {
-            buyNowBtn.disabled = !state.canAdd;
+            buyNowBtn.disabled = !state.canAdd || StoreCheckout.pending === buyNowBtn;
         }
 
         quantityButtons.forEach(button => {
@@ -2503,7 +2408,11 @@ ${preorderNote}                </div>
         const quantityValue = document.querySelector('.product-detail-quantity-value');
         const quantityButtons = Array.from(document.querySelectorAll('.product-detail-quantity-btn'));
         const addToCartBtn = document.querySelector('.product-detail-add-to-cart');
+        const buyNowBtn = document.querySelector('.product-detail-buy-now');
         const stockNote = document.querySelector('.product-detail-stock-note');
+        // A late inventory response belongs to these controls, even if the
+        // shopper has since picked another mesh and replaced the buttons.
+        const controls = { quantityValue, quantityButtons, addToCartBtn, buyNowBtn, stockNote };
         const variantId = selectedVariant?.id;
 
         const syncModalInventory = async ({ forceRefresh = false, requestedQuantity = null } = {}) => {
@@ -2514,7 +2423,7 @@ ${preorderNote}                </div>
             const inventoryRecord = await inventoryManager.getVariantInventory(variantId, { forceRefresh });
             const currentQuantity = requestedQuantity ?? (parseInt(quantityValue.textContent, 10) || 1);
             const state = this.buildModalInventoryState(inventoryRecord, variantId, currentQuantity);
-            this.applyModalInventoryState(state, { quantityValue, quantityButtons, addToCartBtn, stockNote });
+            this.applyModalInventoryState(state, controls);
             return { inventoryRecord, state };
         };
 
@@ -2532,7 +2441,7 @@ ${preorderNote}                </div>
                 if (button.getAttribute('data-action') === 'decrease') {
                     const cachedInventory = await inventoryManager.getVariantInventory(variantId);
                     const state = this.buildModalInventoryState(cachedInventory, variantId, currentQuantity - 1);
-                    this.applyModalInventoryState(state, { quantityValue, quantityButtons, addToCartBtn, stockNote });
+                    this.applyModalInventoryState(state, controls);
                     return;
                 }
 
@@ -2546,7 +2455,7 @@ ${preorderNote}                </div>
                     variantId,
                     currentQuantity + 1
                 );
-                this.applyModalInventoryState(nextState, { quantityValue, quantityButtons, addToCartBtn, stockNote });
+                this.applyModalInventoryState(nextState, controls);
             });
         });
 
@@ -2597,34 +2506,16 @@ ${preorderNote}                </div>
 
         // Buy it now: straight to checkout with just this item, as on the
         // Shopify page. The saved cart is left alone.
-        const buyNowBtn = document.querySelector('.product-detail-buy-now');
         if (buyNowBtn && variantId) {
-            buyNowBtn.addEventListener('click', async () => {
+            buyNowBtn.addEventListener('click', () => StoreCheckout.start(buyNowBtn, async () => {
                 const selectedQuantity = parseInt(quantityValue?.textContent || '1', 10) || 1;
                 const inventoryResult = await syncModalInventory({
                     forceRefresh: true,
                     requestedQuantity: selectedQuantity
                 });
-                if (!inventoryResult?.state?.canAdd) {
-                    return;
-                }
-
-                const defaultLabel = buyNowBtn.textContent;
-                buyNowBtn.disabled = true;
-                buyNowBtn.textContent = 'Heading to checkout\u2026';
-
-                try {
-                    const checkout = await shopifyClient.createCheckout([
-                        { variantId, quantity: inventoryResult.state.selectedQuantity }
-                    ]);
-                    window.location.href = checkout.webUrl;
-                } catch (error) {
-                    console.error('Buy now error:', error);
-                    alert('Sorry, there was an error starting checkout. Please try again.');
-                    buyNowBtn.disabled = false;
-                    buyNowBtn.textContent = defaultLabel;
-                }
-            });
+                if (!inventoryResult?.state?.canAdd) return;
+                return [{ variantId, quantity: inventoryResult.state.selectedQuantity }];
+            }, () => !addToCartBtn?.disabled));
         }
 
         // Keep the sticky pill's button in step with the real one ("Added!",

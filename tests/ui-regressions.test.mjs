@@ -612,3 +612,182 @@ test('Shopify listing queries request newest products and include creation dates
         assert.match(query, /createdAt/);
     }
 });
+
+function filteredHome(mesh, inStock) {
+    const env = shop();
+    const app = loadClass(env, 'index-app.js', 'HomeApp');
+    app.meshFilter = { querySelector: () => ({ value: mesh }) };
+    app.inStockFilter = { getAttribute: () => String(inStock) };
+    return app;
+}
+
+test('mesh and stock filters preselect the same option that qualified the canvas', () => {
+    const variant = (id, preorder) => ({
+        id, selectedOptions: [{ name: 'Mesh size', value: id + ' mesh' }],
+        availableForSale: true, currentlyNotInStock: preorder
+    });
+    const small = variant('13', true), large = variant('18', false);
+    const product = { title: 'Canvas', variants: { edges: [{ node: small }, { node: large }] } };
+    const app = filteredHome('18', true);
+    assert.equal(app.matchesMeshAndStock(product, '18', true), true);
+    assert.equal(app.matchesMeshAndStock(product, '13', true), false);
+    assert.equal(app.getDefaultVariant(product), large);
+    assert.equal(filteredHome('', true).getDefaultVariant(product), large);
+    assert.equal(filteredHome('', false).getDefaultVariant(product), small);
+    assert.equal(filteredHome('13', false).getDefaultVariant(product), small);
+    large.availableForSale = false;
+    assert.equal(filteredHome('18', false).getDefaultVariant(product), large, 'waitlist for the requested size');
+});
+
+test('tag-only mesh, unrelated recommendations and sticker quantities retain usable defaults', () => {
+    const first = { availableForSale: true, currentlyNotInStock: true };
+    const second = { availableForSale: true };
+    const product = { tags: ['18 mesh'], variants: { edges: [{ node: first }, { node: second }] } };
+    const app = filteredHome('18', true);
+    assert.equal(app.matchesMeshAndStock(product, '18', true), true);
+    assert.equal(app.matchesMeshAndStock(product, '13', true), false);
+    assert.equal(app.getDefaultVariant(product), second);
+    assert.equal(filteredHome('13', true).getDefaultVariant(product), first);
+    assert.equal(app.getDefaultVariant({ ...product, title: 'Stickers' }), null);
+});
+
+function checkoutShop() {
+    const env = shop();
+    const { context, document, window } = env;
+    const alerts = [], requests = [];
+    window.location = { search: '' };
+    Object.assign(context, {
+        location: window.location, alert: message => alerts.push(message), URL,
+        SHOPIFY_CONFIG: {}, localStorage: { getItem: () => null, setItem() {} }
+    });
+    document.querySelector = () => null;
+    const getById = document.getElementById;
+    document.getElementById = id => id === 'shippingNotice' ? null : getById(id);
+    document.getElementById('cartDrawer').querySelector = () => element();
+    for (const file of ['shared-components.js', 'shopify.js']) {
+        vm.runInContext(readFileSync(new URL('../' + file, import.meta.url), 'utf8'), context);
+    }
+    const { cartManager, inventoryManager, shopifyClient } = vm.runInContext(
+        '({ cartManager, inventoryManager, shopifyClient })', context);
+    shopifyClient.createCheckout = async items => {
+        requests.push(structuredClone(items));
+        return { webUrl: 'https://example.com/checkout' };
+    };
+    return { ...env, cartManager, inventoryManager, shopifyClient, requests, alerts };
+}
+
+test('cart saves a small photo per selected design, falling back to the product photo', () => {
+    const { cartManager } = checkoutShop();
+    const product = {
+        images: { edges: [{ node: { url: 'https://example.com/all.webp' } }] },
+        variants: { edges: [
+            { node: { id: 'pink', image: { url: 'https://example.com/pink.webp?v=7&width=800' } } },
+            { node: { id: 'set' } }
+        ] }
+    };
+    cartManager.addItem(product, 'pink');
+    cartManager.addItem(product, 'set');
+    const [pink, set] = cartManager.getItems();
+    assert.equal(pink.productImage, 'https://example.com/pink.webp?v=7&width=160');
+    assert.equal(set.productImage, 'https://example.com/all.webp?width=160');
+    pink.productImage = set.productImage;
+    cartManager.addItem(product, 'pink');
+    assert.equal(pink.productImage, 'https://example.com/pink.webp?v=7&width=160');
+    assert.equal(pink.quantity, 2);
+});
+
+for (const page of ['shop', 'non-shop']) {
+    test(page + ' checkout validates stock, blocks repeat clicks, and recovers after failure and Back', async () => {
+        const { context, app, document, window, cartManager, inventoryManager, shopifyClient, requests, alerts } = checkoutShop();
+        if (page === 'shop') {
+            app.setupCartListeners();
+        } else {
+            vm.runInContext(readFileSync(new URL('../cart-global.js', import.meta.url), 'utf8'), context);
+            await document.fire('DOMContentLoaded');
+        }
+        const button = document.getElementById('checkoutBtn');
+        button.innerHTML = 'Proceed to Checkout';
+        cartManager.items = [{ variantId: '18', productTitle: 'Canvas', quantity: 2 }];
+        const checks = [];
+        inventoryManager.getVariantInventoryMap = (ids, options) => {
+            assert.equal(options.forceRefresh, true);
+            checks.push(deferred());
+            return checks.at(-1).promise;
+        };
+        const denied = button.fire('click');
+        await button.fire('click');
+        assert.equal(button.disabled, true);
+        assert.equal(checks.length, 1);
+        checks[0].resolve({ 18: { quantityAvailable: 1 } });
+        await denied;
+        assert.equal(requests.length, 0);
+        assert.match(alerts.pop(), /only has 1 available/);
+        assert.equal(button.disabled, false);
+
+        const create = shopifyClient.createCheckout;
+        shopifyClient.createCheckout = async () => { throw new Error('offline'); };
+        const failed = button.fire('click');
+        checks[1].resolve({ 18: { quantityAvailable: 2 } });
+        await failed;
+        assert.equal(button.disabled, false);
+        assert.equal(button.innerHTML, 'Proceed to Checkout');
+        assert.match(alerts.pop(), /try again/);
+
+        shopifyClient.createCheckout = create;
+        const retry = button.fire('click');
+        checks[2].resolve({ 18: { quantityAvailable: 2 } });
+        await retry;
+        await button.fire('click');
+        assert.deepEqual(requests, [[{ variantId: '18', quantity: 2 }]]);
+        assert.equal(window.location.href, 'https://example.com/checkout');
+        assert.equal(button.disabled, true);
+        await window.fire('pageshow', { persisted: false });
+        assert.equal(button.disabled, true);
+        await window.fire('pageshow', { persisted: true });
+        assert.equal(button.disabled, false);
+    });
+}
+
+test('Buy it now locks before inventory resolves and submits only the chosen variant', async () => {
+    const { app, document, cartManager, inventoryManager, requests } = checkoutShop();
+    const buy = element(), add = element(), qty = element();
+    qty.textContent = '2';
+    document.querySelector = selector => ({
+        '.product-detail-quantity-value': qty,
+        '.product-detail-buy-now': buy,
+        '.product-detail-add-to-cart': add
+    })[selector] || null;
+    cartManager.items = [{ variantId: 'saved', quantity: 3 }];
+    const check = deferred();
+    let calls = 0;
+    inventoryManager.getVariantInventory = async (id, { forceRefresh }) => {
+        if (!forceRefresh) return { quantityAvailable: 4 };
+        calls++;
+        return check.promise;
+    };
+    app.attachProductPurchaseActionListeners({ title: 'Canvas' }, { id: '18' });
+    const first = buy.fire('click');
+    await buy.fire('click');
+    assert.equal(calls, 1);
+    assert.equal(buy.disabled, true);
+    check.resolve({ quantityAvailable: 4 });
+    await first;
+    assert.deepEqual(requests, [[{ variantId: '18', quantity: 2 }]]);
+    assert.deepEqual(cartManager.getItems(), [{ variantId: 'saved', quantity: 3 }]);
+});
+
+test('changing the cart during its stock check cancels checkout and allows review', async () => {
+    const { app, document, cartManager, inventoryManager, requests, alerts } = checkoutShop();
+    app.setupCartListeners();
+    cartManager.items = [{ variantId: '18', quantity: 1 }];
+    const check = deferred();
+    inventoryManager.getVariantInventoryMap = () => check.promise;
+    const button = document.getElementById('checkoutBtn');
+    const checkout = button.fire('click');
+    cartManager.items[0].quantity = 2;
+    check.resolve({ 18: { quantityAvailable: 5 } });
+    await checkout;
+    assert.equal(requests.length, 0);
+    assert.match(alerts.pop(), /cart changed/);
+    assert.equal(button.disabled, false);
+});

@@ -804,13 +804,21 @@ class CartManager {
      */
     addItem(product, variantId, quantity = 1) {
         const existingItem = this.items.find(item => item.variantId === variantId);
+        const selectedVariant = product.variants?.edges?.find(v => v.node.id === variantId)?.node;
+        const imageUrl = selectedVariant?.image?.url || product.images?.edges?.[0]?.node?.url;
+        // The cart shows an 80px square. Keep Shopify's version parameter and
+        // request enough pixels for high-density screens.
+        let productImage;
+        if (imageUrl) {
+            const thumbnail = new URL(imageUrl);
+            thumbnail.searchParams.set('width', '160');
+            productImage = thumbnail.href;
+        }
 
         if (existingItem) {
             existingItem.quantity += quantity;
+            if (productImage) existingItem.productImage = productImage;
         } else {
-            // Find the selected variant to get its details
-            const selectedVariant = product.variants?.edges?.find(v => v.node.id === variantId)?.node;
-            
             // Build variant info string from all selected options
             let variantInfo = '';
             if (selectedVariant?.selectedOptions && selectedVariant.selectedOptions.length > 0) {
@@ -825,7 +833,7 @@ class CartManager {
                 variantId,
                 productId: product.id,
                 productTitle: product.title,
-                productImage: product.images?.edges?.[0]?.node?.url,
+                productImage,
                 price: selectedVariant?.priceV2 || product.variants?.edges?.[0]?.node?.priceV2,
                 variantInfo: variantInfo,
                 quantity

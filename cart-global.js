@@ -1,6 +1,6 @@
 // ===================================
 // GLOBAL CART FUNCTIONALITY
-// For non-shop pages (index, about, gallery)
+// For pages without a product grid
 // ===================================
 
 // Only initialize if cartManager exists (from shopify.js)
@@ -45,11 +45,7 @@ if (typeof cartManager !== 'undefined') {
             clearCartBtn.addEventListener('click', () => handleClearCart());
         }
 
-        // Checkout button - just redirects to shop page
-        const checkoutBtn = document.getElementById('checkoutBtn');
-        if (checkoutBtn) {
-            // Already a link to /shop, no need to add click handler
-        }
+        StoreCheckout.bindCart(refreshCartInventoryUI, openCart);
     }
 
     /**
@@ -233,6 +229,7 @@ if (typeof cartManager !== 'undefined') {
         element.classList.toggle('is-visible', Boolean(message));
         element.classList.toggle('is-warning', tone === 'warning');
         element.classList.toggle('is-error', tone === 'error');
+        element.classList.toggle('is-preorder', tone === 'preorder');
     }
 
     function applyCartInventoryState(variantId, quantity, inventoryRecord) {
@@ -261,7 +258,7 @@ if (typeof cartManager !== 'undefined') {
     async function refreshCartInventoryUI(options = {}) {
         const items = cartManager.getItems();
         if (items.length === 0) {
-            return;
+            return {};
         }
 
         const inventoryMap = await inventoryManager.getVariantInventoryMap(
@@ -272,6 +269,7 @@ if (typeof cartManager !== 'undefined') {
         items.forEach(item => {
             applyCartInventoryState(item.variantId, item.quantity, inventoryMap[item.variantId]);
         });
+        return inventoryMap;
     }
 
     /**
