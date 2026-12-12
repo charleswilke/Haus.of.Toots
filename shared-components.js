@@ -215,6 +215,82 @@ const SharedComponents = {
         progress.setAttribute('aria-valuetext', message);
     },
 
+    // Shorten only known labels for display. Keep the original product and
+    // variant data in the cart for checkout and previously saved carts.
+    cartItemLabels(item) {
+        const product = String(item.productTitle || '');
+        let title = product;
+        let option = String(item.variantInfo || '').trim()
+            .replace(/^(?:Title:\s*)?Default Title$/i, '')
+            .replace(/^Mesh Size:\s*(\d+) Mesh$/i, '$1 mesh');
+
+        if (product === 'NDLPT Flash Sheet Stickers') {
+            title = 'Flash Sheet Stickers';
+            option = option.replace(/^Stickers:\s*/i, '')
+                .replace(/^Full Set of NDLPT Flash Sheet Stickers$/i, 'Full set')
+                .replace(/ Sticker$/i, '');
+        } else if (product === 'Flash Sheet Needle Minders') {
+            title = 'Flash Sheet Needle Minder';
+            option = option.replace(/^Flash Sheet Needle Minders:\s*/i, '');
+        } else if (/ Storefront Needlepoint Canvas/i.test(product)) {
+            title = product.replace(/ Storefront Needlepoint Canvas( \(non-holiday version\))?$/i, '');
+            if (/\(non-holiday version\)$/i.test(product)) option = ['Classic', option].filter(Boolean).join(' · ');
+        }
+        return { title, option };
+    },
+
+    cartItem(item) {
+        const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+        const escape = value => String(value ?? '').replace(/[&<>"']/g, char => entities[char]);
+        const { title, option } = this.cartItemLabels(item);
+        const variantId = escape(item.variantId);
+        const quantity = Number(item.quantity) || 0;
+        const unit = Number(item.price.amount);
+        const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: item.price.currencyCode || 'USD' });
+        const meta = [option, quantity > 1 && money.format(unit) + ' each'].filter(Boolean).join(' · ');
+        const label = escape([title, option].filter(Boolean).join(', '));
+
+        return `
+            <div class="cart-item" data-variant-id="${variantId}">
+                ${item.productImage
+                    ? `<img src="${escape(item.productImage)}" alt="${escape(item.productTitle)}" class="cart-item-image">`
+                    : '<div class="cart-item-image" aria-hidden="true"></div>'}
+                <div class="cart-item-details">
+                    <div class="cart-item-heading">
+                        <div class="cart-item-title">${escape(title)}</div>
+                        <div class="cart-item-price">${money.format(unit * quantity)}</div>
+                    </div>
+                    ${meta ? `<div class="cart-item-variant">${escape(meta)}</div>` : ''}
+                    <div class="cart-item-controls">
+                        <div class="quantity-control">
+                            <button type="button" class="quantity-btn quantity-decrease" data-variant-id="${variantId}" aria-label="Decrease quantity of ${label}">−</button>
+                            <span class="quantity-value">${quantity}</span>
+                            <button type="button" class="quantity-btn quantity-increase" data-variant-id="${variantId}" aria-label="Increase quantity of ${label}">+</button>
+                        </div>
+                        <button type="button" class="remove-item-btn" data-variant-id="${variantId}" aria-label="Remove ${label}" title="Remove item">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <p class="cart-item-stock-status" data-variant-id="${variantId}" aria-live="polite"></p>
+            </div>`;
+    },
+
+    renderCartItems(items) {
+        const body = document.getElementById('cartBody');
+        if (!body) return;
+        // The remove button already empties a single line, even with multiple copies.
+        document.getElementById('clearCartBtn').hidden = items.length < 2;
+        body.innerHTML = items.length
+            ? `<div class="cart-items">${items.map(item => this.cartItem(item)).join('')}</div>`
+            : `<div class="cart-empty">
+                    <p>Your cart is empty</p>
+                    <p class="cart-empty-subtitle">Add some beautiful designs to get started!</p>
+                </div>`;
+    },
+
     cartDrawer() {
         return `
     <div id="cartDrawer" class="cart-drawer">
@@ -222,6 +298,7 @@ const SharedComponents = {
         <div class="cart-drawer-content">
             <div class="cart-header">
                 <h2>Your Cart</h2>
+                <button type="button" id="clearCartBtn" class="clear-cart-btn" hidden>Clear cart</button>
                 <button id="closeCart" class="close-cart" aria-label="Close cart">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -251,7 +328,6 @@ const SharedComponents = {
                     <span>Total:</span>
                     <span id="cartTotal" class="cart-total-amount">$0.00</span>
                 </div>${ShippingNotice.cartNote()}
-                <button id="clearCartBtn" class="clear-cart-btn">Clear Cart</button>
                 <button type="button" id="checkoutBtn" class="checkout-btn">
                     <span>Proceed to Checkout</span>
                     <svg class="needle-icon" width="20" height="20" viewBox="0 0 24 24">

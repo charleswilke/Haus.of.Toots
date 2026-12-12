@@ -1024,3 +1024,39 @@ for (const page of ['shop', 'non-shop']) {
         assert.equal(document.getElementById('cartFooter').style.display, 'none');
     });
 }
+
+for (const page of ['shop', 'non-shop']) {
+    test(page + ' cart shows compact rows and only offers Clear cart for multiple lines', async () => {
+        const { context, app, document, cartManager, inventoryManager } = checkoutShop();
+        inventoryManager.getVariantInventoryMap = async () => ({});
+        if (page === 'shop') {
+            app.setupCartListeners();
+        } else {
+            vm.runInContext(readFileSync(new URL('../cart-global.js', import.meta.url), 'utf8'), context);
+            await document.fire('DOMContentLoaded');
+        }
+
+        const clear = document.getElementById('clearCartBtn');
+        const body = document.getElementById('cartBody');
+        const item = { variantId: 'set', productTitle: 'NDLPT Flash Sheet Stickers', quantity: 2,
+            variantInfo: 'Stickers: Full Set of NDLPT Flash Sheet Stickers', price: { amount: '15', currencyCode: 'USD' } };
+        cartManager.items = [item];
+        cartManager.notifyListeners();
+        assert.equal(clear.hidden, true);
+        assert.match(body.innerHTML, /Full set · \$15\.00 each/);
+        assert.match(body.innerHTML, /class="cart-item-price">\$30\.00</);
+        cartManager.updateQuantity('set', 1);
+        assert.doesNotMatch(body.innerHTML, /each/);
+        assert.match(body.innerHTML, /class="cart-item-price">\$15\.00</);
+        cartManager.items.push({ ...item, variantId: 'pink', variantInfo: 'Stickers: Pink NDLPT Heart Sticker' });
+        cartManager.notifyListeners();
+        assert.equal(clear.hidden, false);
+        context.confirm = () => false;
+        await clear.fire('click');
+        assert.equal(cartManager.getItems().length, 2);
+        cartManager.removeItem('pink');
+        assert.equal(clear.hidden, true);
+        cartManager.clearCart();
+        assert.equal(clear.hidden, true);
+    });
+}

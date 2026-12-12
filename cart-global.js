@@ -95,27 +95,8 @@ if (typeof cartManager !== 'undefined') {
             }
         }
 
-        // Update cart body
-        const cartBody = document.getElementById('cartBody');
-        if (cartBody) {
-            if (items.length === 0) {
-                cartBody.innerHTML = `
-                    <div class="cart-empty">
-                        <p>Your cart is empty</p>
-                        <p class="cart-empty-subtitle">Add some beautiful designs to get started!</p>
-                    </div>
-                `;
-            } else {
-                cartBody.innerHTML = `
-                    <div class="cart-items">
-                        ${items.map(item => createCartItem(item)).join('')}
-                    </div>
-                `;
-
-                // Add event listeners to cart item controls
-                attachCartItemListeners();
-            }
-        }
+        SharedComponents.renderCartItems(items);
+        if (items.length) attachCartItemListeners();
 
         // Update cart footer
         const cartFooter = document.getElementById('cartFooter');
@@ -131,40 +112,6 @@ if (typeof cartManager !== 'undefined') {
                 cartFooter.style.display = 'none';
             }
         }
-    }
-
-    /**
-     * Create HTML for cart item
-     */
-    function createCartItem(item) {
-        const variantId = escapeHtml(item.variantId);
-        return `
-            <div class="cart-item" data-variant-id="${variantId}">
-                ${item.productImage 
-                    ? `<img src="${escapeHtml(item.productImage)}" alt="${escapeHtml(item.productTitle)}" class="cart-item-image">`
-                    : `<div class="cart-item-image" style="background: var(--neutral-light);"></div>`
-                }
-                <div class="cart-item-details">
-                    <div class="cart-item-title">${escapeHtml(item.productTitle)}</div>
-                    ${item.variantInfo ? `<div class="cart-item-variant">${escapeHtml(item.variantInfo)}</div>` : ''}
-                    <div class="cart-item-price">${formatPrice(item.price.amount, item.price.currencyCode)}</div>
-                    <div class="cart-item-controls">
-                        <div class="quantity-control">
-                            <button class="quantity-btn quantity-decrease" data-variant-id="${variantId}">−</button>
-                            <span class="quantity-value">${Number(item.quantity) || 0}</span>
-                            <button class="quantity-btn quantity-increase" data-variant-id="${variantId}">+</button>
-                        </div>
-                        <button class="remove-item-btn" data-variant-id="${variantId}" title="Remove item">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polyline points="3 6 5 6 21 6"></polyline>
-                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                            </svg>
-                        </button>
-                    </div>
-                    <p class="cart-item-stock-status" data-variant-id="${variantId}" aria-live="polite"></p>
-                </div>
-            </div>
-        `;
     }
 
     /**
@@ -292,22 +239,4 @@ if (typeof cartManager !== 'undefined') {
         });
         return formatter.format(parseFloat(amount));
     }
-
-    /**
-     * Escape HTML to prevent XSS
-     */
-    function escapeHtml(text) {
-        const map = {
-            '&': '&amp;',
-            '<': '&lt;',
-            '>': '&gt;',
-            '"': '&quot;',
-            "'": '&#039;'
-        };
-        return String(text ?? '').replace(/[&<>"']/g, m => map[m]);
-    }
 }
-
-
-
-
