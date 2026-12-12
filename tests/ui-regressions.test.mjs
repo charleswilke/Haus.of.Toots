@@ -98,6 +98,7 @@ function element() {
         setAttribute(name, value) { this[name] = String(value); },
         getAttribute(name) { return this[name] ?? null; },
         appendChild(child) { this.children.push(child); },
+        append(...nodes) { this.children.push(...nodes); },
         contains(child) { return child === this || this.children.includes(child); },
         querySelectorAll() { return []; },
         insertAdjacentElement() {},
@@ -139,6 +140,7 @@ function loadClass(env, file, name) {
 
 function shop() {
     const env = environment();
+    env.context.__PRODUCT_ROUTES__ = [['costco-holiday-storefront-needlepoint-canvas', '/village/costco-holiday']];
     const app = loadClass(env, 'shop-app.js', 'ShopApp');
     app.scheduleProductModalScrollbarUpdate = () => {};
     app.loadProductRecommendations = () => {};
@@ -791,3 +793,234 @@ test('changing the cart during its stock check cancels checkout and allows revie
     assert.match(alerts.pop(), /cart changed/);
     assert.equal(button.disabled, false);
 });
+
+function holidayCanvas() {
+    const variants = ['13', '18'].map((mesh, i) => ({ node: {
+        id: mesh, title: mesh + ' Mesh', availableForSale: true,
+        priceV2: { amount: i ? '75' : '90', currencyCode: 'USD' },
+        selectedOptions: [{ name: 'Mesh Size', value: mesh + ' Mesh' }],
+        image: { url: 'https://example.org/' + mesh + '.jpg?v=3' }
+    } }));
+    return { id: 'holiday', title: 'Costco Holiday', handle: 'costco-holiday-storefront-needlepoint-canvas',
+        variants: { edges: variants }, images: { edges: variants.map(edge => ({ node: edge.node.image })) } };
+}
+
+test('only published product cards have real links and quick view uses a single history entry', async () => {
+    const { app, context, document } = shop();
+    const product = holidayCanvas();
+    const card = element();
+    const path = '/village/costco-holiday';
+    assert.ok(app.createProductCard(product).includes('href="' + path + '"'));
+    assert.match(app.createProductCard({ ...product, handle: 'unpublished' }), /role="button"/);
+    card.href = path;
+    card.setAttribute('data-product-id', product.id);
+    const opened = [];
+    app.openProductModal = id => opened.push(id);
+    app.bindProductCard(card);
+    await card.fire('click', { metaKey: true });
+    await card.fire('click');
+    assert.deepEqual(opened, [product.id]);
+
+    const entries = [];
+    const href = 'https://example.org/village?featured=costco';
+    Object.assign(context, { URL, location: { href }, history: {
+        pushState(state, _, url) { this.state = state; entries.push(url.href); },
+        replaceState(state, _, url) { this.state = state; entries[entries.length - 1] = url.href; },
+        back() { entries.pop(); }
+    } });
+    for (const { node } of product.variants.edges) app.syncQuickViewUrl(product, node);
+    assert.deepEqual(entries, ['https://example.org/village/costco-holiday?mesh=18']);
+    assert.equal(context.history.state.quickView.origin, href);
+    assert.equal(document.getElementById('fullProductLink').href, entries[0]);
+    app.closeProductModal();
+    assert.equal(entries.length, 0);
+});
+
+test('standalone product links select the requested photo, offer, price and purchasing controls', async () => {
+    const env = shop();
+    const { document, context } = env;
+    const app = loadClass(env, 'product-page.js', 'ProductPage');
+    const product = holidayCanvas();
+    const url = new URL('https://example.org/village/costco-holiday?mesh=18');
+    Object.assign(context, {
+        URL, location: url, history: { replaceState(_, title, next) { url.href = next.href; } },
+        Image: class {}, shopifyClient: { getProductByHandle: async () => product }
+    });
+    const nodes = new Map();
+    document.querySelector = selector => {
+        if (!nodes.has(selector)) nodes.set(selector, element());
+        return nodes.get(selector);
+    };
+    const schema = document.querySelector('script[type="application/ld+json"]');
+    schema.textContent = JSON.stringify({ url: url.origin + url.pathname });
+    for (const method of ['setupCartListeners', 'setupDialogAccessibility', 'setupLightboxListeners', 'updateCartUI',
+        'loadNeighborPrices', 'attachProductPurchaseActionListeners']) app[method] = () => {};
+    await app.init();
+    const price = document.getElementById('productDetailPrice');
+    const photo = document.getElementById('canvasPhoto');
+    const actions = document.getElementById('productPurchaseActions');
+    assert.match(price.innerHTML, /\$75\.00/);
+    assert.match(photo.src, /18\.jpg\?v=3&width=1400/);
+    assert.match(actions.innerHTML, /data-variant-id="18"/);
+    assert.equal(JSON.parse(schema.textContent).offers[1].url, url.href);
+    await document.querySelector('.canvas-thumbnails').children[0].fire('click');
+    assert.equal(url.search, '?mesh=13');
+    assert.match(price.innerHTML, /\$90\.00/);
+    assert.match(photo.src, /13\.jpg/);
+    assert.match(actions.innerHTML, /data-variant-id="13"/);
+    product.variants.edges[1].node.availableForSale = false;
+    app.selectProductVariant(product, '18');
+    assert.match(actions.innerHTML, /Join the waitlist/);
+    assert.doesNotMatch(actions.innerHTML, /Buy it now/);
+});
+
+test('a Village recommendation opens its matching quick view after loading the collection', async () => {
+    const { app, context, window } = shop();
+    const product = holidayCanvas();
+    const location = new URL('https://example.org/village?item=' + product.handle);
+    window.location = location;
+    Object.assign(context, { URL, location, history: { replaceState(_, title, next) { location.href = next.href; } },
+        shopifyClient: { getCollectionProducts: async () => ({ products: [product] }) } });
+    app.collectionContext = { handle: 'village-expansion-series' };
+    app.renderProducts = () => {};
+    app.applyCollectionDescription = () => {};
+    let opened;
+    app.openProductModal = id => { opened = id; };
+    await app.loadProducts();
+    assert.equal(opened, product.id);
+    assert.equal(location.search, '');
+});
+
+test('quick view separates the stitched design from the overall canvas size for both meshes', () => {
+    const { app } = shop();
+    const product = holidayCanvas();
+    product.description = 'Design dimensions on 13 mesh are 8.5"w x 4.7"h. Overall canvas size is 12"w x 9"h. ' +
+        'Design dimensions on 18 mesh are 6.1"w x 3.4"h. Overall canvas size is 10"w x 8"h.';
+    const options = product.variants.edges;
+    const picker = app.renderProductVariantPicker(product, options, options[1].node);
+    assert.match(picker, /8.5″ × 4.7″ design/);
+    assert.match(picker, /6.1″ × 3.4″ design/);
+    assert.doesNotMatch(picker, /12″|10″/);
+    assert.match(picker, /data-variant-id="18" aria-pressed="true"/);
+    product.description = 'Overall canvas size is 10"w x 8"h';
+    assert.equal(app.getDesignSizes(product).size, 0);
+});
+
+test('the confirmed Serving MIND YOUR BUSINESS dimensions match the filter, summary and copy', () => {
+    const app = filteredHome('13', false);
+    const product = { handle: 'serving-mind-your-business', tags: ['18 mesh'],
+        description: 'The design is 8x8" on 13 mesh and the overall canvas size is 8x8"',
+        variants: { edges: [{ node: { title: 'Default Title' } }] } };
+    assert.equal(app.matchesMeshAndStock(product, '13', false), true);
+    assert.equal(app.matchesMeshAndStock(product, '18', false), false);
+    assert.equal(app.getProductCardMeta(product), '13 mesh');
+    const summary = app.renderProductVariantPicker(product, product.variants.edges);
+    assert.match(summary, /8″ × 8″ design/);
+    assert.doesNotMatch(summary, /button/);
+    assert.match(app.renderProductDescription(product), /overall canvas size is 12″ × 12″/);
+    product.handle = 'serving-hard-no';
+    assert.equal(app.getProductCardMeta(product), '18 mesh');
+    assert.doesNotMatch(app.renderProductDescription(product), /12″/);
+});
+
+test('mesh previews follow distinct photos only and never infer an option from a shared image', () => {
+    const { app, document } = shop();
+    const product = holidayCanvas();
+    app.activeModalProductId = product.id;
+    app.attachProductPurchaseActionListeners = () => {};
+    document.querySelector = () => null;
+    app.selectProductVariant(product, '18');
+    assert.equal(app.galleryPreviewVariantId, '18');
+    assert.equal(app.galleryPreviewImageIndex, 1);
+    assert.equal(app.selectedProductVariantId, '18');
+    product.variants.edges[1].node.image = { url: 'https://example.org/13.jpg?v=2' };
+    assert.equal(app.hasVariantGallery(product), false);
+    delete product.variants.edges[1].node.image;
+    assert.equal(app.hasVariantGallery(product), false);
+});
+
+test('late measurements populate quick view without resetting the current purchase controls', () => {
+    const { app, document } = shop();
+    const product = holidayCanvas();
+    const label = element();
+    label.dataset.designMesh = '18';
+    const content = {
+        querySelector: () => element(),
+        querySelectorAll: selector => selector === '[data-design-mesh]' ? [label] : [element(), element()]
+    };
+    document.getElementById('productModalBody').querySelector = () => content;
+    app.selectedProductVariantId = '18';
+    app.attachProductPurchaseActionListeners = () => assert.fail('purchase controls should stay intact');
+    app.hydrateProductModal(product, { description: 'Design dimensions on 18 mesh are 6.1"w x 3.4"h' });
+    assert.equal(label.textContent, '6.1″ × 3.4″ design');
+    assert.equal(app.selectedProductVariantId, '18');
+});
+
+test('minder choices use a shareable variant and sticker quantities stay private', () => {
+    const { app, product, variants } = minderShop();
+    const selected = { ...variants[1].node, id: 'gid://shopify/ProductVariant/12345' };
+    assert.equal(app.productOptionQuery(product, selected), '?variant=12345');
+    assert.equal(app.productOptionQuery(stickerShop().product, selected), '');
+});
+
+test('standalone sticker preview changes the photo without resetting quantities', async () => {
+    const env = stickerShop();
+    const { product, rows, context, document, variants } = env;
+    const page = loadClass(env, 'product-page.js', 'ProductPage');
+    const url = new URL('https://example.org/accessories/stickers');
+    Object.assign(context, { URL, location: url, history: { replaceState() {} }, Image: class {} });
+    page.activeModalProductId = product.id;
+    page.prefetchStickerInventory = () => {};
+    page.scheduleProductModalScrollbarUpdate = () => {};
+    page.attachProductPurchaseActionListeners = () => {};
+    page.setupPhotos(product, variants.map(edge => edge.node));
+    page.selectProductVariant(product, undefined, { initial: true });
+    assert.match(document.getElementById('productVariantPicker').innerHTML, /sticker-qty-stepper/);
+    assert.match(document.getElementById('productPurchaseActions').innerHTML, /product-detail-add-stickers/);
+    rows[1].qty.textContent = '2';
+    await rows[2].fire('click', { target: rows[2].button });
+    assert.match(document.getElementById('canvasPhoto').src, /pink.jpg/);
+    assert.equal(rows[1].qty.textContent, '2');
+    assert.equal(rows[2].qty.textContent, '0');
+});
+
+for (const page of ['shop', 'non-shop']) {
+    test(page + ' shipping meter follows the subtotal and earns U.S. shipping at exactly $150', async () => {
+        const { context, app, document, cartManager, inventoryManager } = checkoutShop();
+        inventoryManager.getVariantInventoryMap = async () => ({});
+        if (page === 'shop') {
+            app.setupCartListeners();
+        } else {
+            vm.runInContext(readFileSync(new URL('../cart-global.js', import.meta.url), 'utf8'), context);
+            await document.fire('DOMContentLoaded');
+        }
+
+        const meter = document.getElementById('cartShipping');
+        const label = document.getElementById('cartShippingMessage');
+        const bar = document.getElementById('cartShippingProgress');
+        const subtotal = (amount, quantity = 1, currencyCode = 'USD') => {
+            cartManager.items = [{ variantId: 'set', productTitle: 'Stickers', quantity, price: { amount, currencyCode } }];
+            cartManager.notifyListeners();
+        };
+        assert.match(vm.runInContext('SharedComponents.cartDrawer()', context), /<progress [^>]*max="15000"/);
+        subtotal('15.00', 2);
+        assert.equal(bar.value, 3000);
+        assert.equal(label.textContent, '$120 more for free U.S. shipping');
+        subtotal('75.00', 2);
+        assert.equal(bar.value, 15000);
+        assert.equal(meter.classList.contains('is-earned'), true);
+        assert.match(label.textContent, /unlocked free U.S. shipping/);
+        subtotal('75.00', 3);
+        assert.equal(bar.value, 15000);
+        subtotal('149.99');
+        assert.equal(meter.classList.contains('is-earned'), false);
+        assert.equal(label.textContent, '$0.01 more for free U.S. shipping');
+        subtotal('200', 1, 'CAD');
+        assert.equal(meter.hidden, true);
+        subtotal('39.99', 3);
+        assert.equal(meter.hidden, false);
+        assert.equal(label.textContent, '$30.03 more for free U.S. shipping');
+        cartManager.clearCart();
+        assert.equal(document.getElementById('cartFooter').style.display, 'none');
+    });
+}

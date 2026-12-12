@@ -3,6 +3,9 @@
 // ===================================
 
 class ShopApp {
+    // Only products with a published detail page should change the grid URL.
+    static PRODUCT_PATHS = new Map(typeof __PRODUCT_ROUTES__ === 'undefined' ? [] : __PRODUCT_ROUTES__);
+
     static COLLECTION_HANDLES = {
         accessories: ['accessories'],
         'main-stage': ['main-stage-collection'],
@@ -20,6 +23,10 @@ class ShopApp {
      * Initialize the shop
      */
     async init() {
+        // The Village sign follows an inline SVG path even on a trailing-slash
+        // collection URL, whose shared page assets resolve from the site root.
+        const welcome = document.querySelector('.village-sign-welcome textPath');
+        if (welcome) welcome.setAttribute('href', location.pathname + location.search + '#village-header-welcome-arch');
         this.setupCartListeners();
         this.setupProductModalListeners();
         this.setupLightboxListeners();
@@ -244,6 +251,14 @@ class ShopApp {
             
             // Render products
             this.renderProducts();
+            const handle = new URLSearchParams(window.location.search).get('item');
+            const linked = handle && this.products.find(product => product.handle === handle);
+            if (linked) {
+                const url = new URL(location.href);
+                url.searchParams.delete('item');
+                history.replaceState(null, '', url);
+                this.openProductModal(linked.id);
+            }
         } catch (error) {
             console.error('Failed to load products:', error);
             loadingState.style.display = 'none';
@@ -289,19 +304,7 @@ class ShopApp {
             ).join('')
             : sortedProducts.map(product => this.createProductCard(product)).join('');
         
-        // Add click listeners to product cards so any non-control click opens the detail view
-        const productCards = productsGrid.querySelectorAll('.product-card');
-        productCards.forEach(card => {
-            card.addEventListener('click', (e) => {
-                const productId = card.getAttribute('data-product-id');
-                this.openProductModal(productId);
-            });
-            card.addEventListener('keydown', (e) => {
-                if (e.key !== 'Enter' && e.key !== ' ') return;
-                e.preventDefault();
-                card.click();
-            });
-        });
+        productsGrid.querySelectorAll('.product-card').forEach(card => this.bindProductCard(card));
 
         if (window.applyMasonry) window.applyMasonry(productsGrid);
     }
@@ -419,10 +422,12 @@ class ShopApp {
             : `<span class="product-price-amount">${this.escapeHtml(cardPriceFormatted)}</span>`;
         const cardMeta = this.getProductCardMeta(product);
 
-        const cardClasses = 'product-card';
+        const path = ShopApp.PRODUCT_PATHS.get(product.handle);
+        const tag = path ? 'a' : 'div';
+        const action = path ? `href="${path}"` : 'role="button" tabindex="0"';
 
         return `
-            <div class="${cardClasses}" data-title-collection="${this.getProductTitleCollection(product)}" data-product-id="${product.id}" role="button" tabindex="0" aria-label="View ${this.escapeHtml(product.title)}">
+            <${tag} class="product-card" data-title-collection="${this.getProductTitleCollection(product)}" data-product-id="${product.id}" ${action} aria-label="View ${this.escapeHtml(product.title)}">
                 <div class="product-image-container">
                     ${imageHTML}
                 </div>
@@ -440,8 +445,21 @@ class ShopApp {
                     </div>
                     ${isOutOfStock ? '<p class="product-waitlist-label">Join the Waitlist</p>' : ''}
                 </div>
-            </div>
+            </${tag}>
         `;
+    }
+
+    bindProductCard(card) {
+        card.addEventListener('click', event => {
+            if (card.href && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button)) return;
+            event.preventDefault();
+            this.openProductModal(card.getAttribute('data-product-id'));
+        });
+        card.addEventListener('keydown', event => {
+            if (event.key !== ' ' && (event.key !== 'Enter' || card.href)) return;
+            event.preventDefault();
+            card.click();
+        });
     }
 
     /**
@@ -498,6 +516,11 @@ class ShopApp {
         this.productModalScrollbar = customScrollbar;
         this.productModalScrollbarThumb = customThumb;
         this.setupDialogAccessibility();
+        window.addEventListener('popstate', event => {
+            const view = event.state?.quickView;
+            if (view) this.openProductModal(view.id);
+            else if (this.quickViewActive) this.closeProductModal();
+        });
 
         // Sticky add-to-cart pill, after the Shopify theme's: a sibling of
         // the scrolling body so it stays put, shown once the buy buttons
@@ -564,6 +587,7 @@ class ShopApp {
             ['cartDrawer', 'Your cart']
         ]) {
             const dialog = document.getElementById(id);
+            if (!dialog) continue;
             dialog.setAttribute('role', 'dialog');
             dialog.setAttribute('aria-modal', 'true');
             dialog.setAttribute('aria-label', label);
@@ -648,7 +672,7 @@ class ShopApp {
         this.dialogBackground.clear();
         for (const id of ['productModal', 'imageLightbox', 'cartDrawer']) {
             const dialog = document.getElementById(id);
-            if (!dialog.classList.contains('open')) dialog.inert = true;
+            if (dialog && !dialog.classList.contains('open')) dialog.inert = true;
         }
         const active = this.dialogStack.at(-1)?.dialog;
         if (active) {
@@ -665,6 +689,7 @@ class ShopApp {
     }
 
     scheduleProductModalScrollbarUpdate() {
+        if (!this.productModalScrollbar) return;
         if (this.productModalScrollbarFrame) {
             cancelAnimationFrame(this.productModalScrollbarFrame);
         }
@@ -775,8 +800,8 @@ class ShopApp {
      * Open lightbox with images
      */
     openLightbox(imageUrls, startIndex = 0, captions = []) {
-        // Disable lightbox on mobile devices
-        if (this.isMobileDevice()) {
+        // Quick views use their swipe gallery on small screens.
+        if (this.isMobileDevice() && !document.body.dataset.productHandle) {
             return;
         }
 
@@ -920,6 +945,7 @@ class ShopApp {
         if (items.length > 0) {
             cartFooter.style.display = 'block';
             cartTotal.textContent = this.formatPrice(totalPrice.toString(), currency);
+            SharedComponents.updateShippingProgress(totalPrice, currency);
             this.refreshCartInventoryUI();
         } else {
             cartFooter.style.display = 'none';
@@ -1200,7 +1226,43 @@ class ShopApp {
     }
 
     getProductMeshTag(product) {
+        // Confirmed by the shop owner. The current 18 mesh tag conflicts with the description.
+        if (product?.handle === 'serving-mind-your-business') return '13 mesh';
         return (product?.tags || []).find(tag => /^\d+\s*mesh$/i.test(String(tag).trim()));
+    }
+
+    // Use only explicit design dimensions. Overall canvas sizes include the
+    // margins and stitch counts don't necessarily match the listed rounding.
+    getDesignSizes(product) {
+        const sizes = new Map();
+        const description = (product.description || '').replace(/[”″]/g, '"').replace(/\s+/g, ' ');
+        const dimensions = /design dimensions on (\d+) mesh are (\d+(?:\.\d+)?)"w [x×] (\d+(?:\.\d+)?)"h/gi;
+        for (const [, mesh, width, height] of description.matchAll(dimensions)) {
+            sizes.set(mesh, `${width}″ × ${height}″`);
+        }
+        const single = description.match(/design is (\d+(?:\.\d+)?)\s*[x×]\s*(\d+(?:\.\d+)?)" on (\d+) mesh/i);
+        if (single) sizes.set(single[3], `${single[1]}″ × ${single[2]}″`);
+        return sizes;
+    }
+
+    renderMeshPicker(nodes, selected, sizes) {
+        return `<fieldset class="product-detail-variant-picker mesh-picker">
+            <legend>Mesh size</legend>
+            <div class="product-detail-variant-options">
+                ${nodes.map(node => {
+                    const active = node.id === selected?.id;
+                    const mesh = this.getVariantMeshSizes(node)[0];
+                    const size = sizes.get(mesh);
+                    const note = !node.availableForSale ? 'Sold out' : this.isVariantPreorder(node) ? 'Preorder' : '';
+                    return `<button type="button" class="product-detail-variant-pill${active ? ' selected' : ''}"
+                        data-variant-id="${this.escapeHtml(node.id)}" aria-pressed="${active}">
+                        ${this.escapeHtml(node.title)}
+                        <small data-design-mesh="${mesh}">${size ? this.escapeHtml(size) + ' design' : ''}</small>
+                        ${note ? `<small>${note}</small>` : ''}
+                    </button>`;
+                }).join('')}
+            </div>
+        </fieldset>`;
     }
 
     getProductCardMeta(product) {
@@ -1332,6 +1394,14 @@ class ShopApp {
             if (descriptionHTML && info) info.insertAdjacentHTML('beforeend', descriptionHTML);
         }
 
+        // The listing renders first. Fill in dimensions in place when the
+        // description arrives so focus, selected mesh and quantity survive.
+        const sizes = this.getDesignSizes(listed);
+        content.querySelectorAll('[data-design-mesh]').forEach(label => {
+            const size = sizes.get(label.dataset.designMesh);
+            label.textContent = size ? size + ' design' : '';
+        });
+
         const renderedImages = content.querySelectorAll('.product-detail-gallery-image').length;
         const fullImages = this.getProductGalleryImages(listed);
         if (fullImages.length > renderedImages) {
@@ -1345,10 +1415,39 @@ class ShopApp {
         this.scheduleProductModalScrollbarUpdate();
     }
 
+    productOptionQuery(product, variant) {
+        if (!variant) return '';
+        const mesh = this.getVariantMeshSizes(variant)[0];
+        if (mesh) return '?mesh=' + mesh;
+        if (product.variants.edges.length > 1 && !this.isStickerProduct(product)) {
+            return '?variant=' + encodeURIComponent(variant.id.split('/').pop());
+        }
+        return '';
+    }
+
+    // One history entry per quick view. Mesh changes and recommendations
+    // replace that entry so Back returns to the intact, filtered grid.
+    syncQuickViewUrl(product, variant) {
+        const path = ShopApp.PRODUCT_PATHS.get(product.handle);
+        if (!path && !this.quickViewActive) return;
+        const previous = history.state?.quickView;
+        const origin = previous?.origin || location.href;
+        const url = new URL(path || origin, origin);
+        if (path) url.search = this.productOptionQuery(product, variant);
+        const state = { quickView: { origin, id: product.id, variantId: variant?.id } };
+        if (previous) history.replaceState(state, '', url);
+        else history.pushState(state, '', url);
+        this.quickViewActive = true;
+        const link = document.getElementById('fullProductLink');
+        if (link) link.href = url.href;
+    }
+
     /**
      * Close product detail modal
      */
     closeProductModal() {
+        if (this.quickViewActive && history.state?.quickView) history.back();
+        this.quickViewActive = false;
         const productModal = document.getElementById('productModal');
         const modalBody = document.getElementById('productModalBody');
 
@@ -1384,7 +1483,9 @@ class ShopApp {
         const modalBody = document.getElementById('productModalBody');
         const variants = product.variants?.edges || [];
         const hasMultipleVariants = variants.length > 1;
-        const selectedVariant = this.getDefaultVariant(product);
+        const view = history.state?.quickView;
+        const restored = view?.id === product.id && variants.find(edge => edge.node.id === view.variantId);
+        const selectedVariant = restored?.node || this.getDefaultVariant(product);
         this.selectedProductVariantId = selectedVariant?.id || null;
         const variantGallery = this.hasVariantGallery(product);
         this.galleryPreviewVariantId = variantGallery ? selectedVariant?.id || variants[0]?.node.id : null;
@@ -1407,9 +1508,10 @@ class ShopApp {
                     <div class="product-detail-info">
                         <div class="product-detail-title-bar">
                             <h1 class="product-detail-title">${this.escapeHtml(product.title)}</h1>
+                            ${ShopApp.PRODUCT_PATHS.has(product.handle) ? '<a id="fullProductLink">View full product page →</a>' : ''}
                         </div>
                         <div class="product-detail-actions">
-                            <div id="productDetailPrice" class="product-detail-price-slot">
+                            <div id="productDetailPrice" class="product-detail-price-slot" aria-live="polite">
                                 ${this.renderProductPriceDisplay(product, selectedVariant)}
                             </div>
                             <hr class="product-detail-divider">
@@ -1427,6 +1529,7 @@ class ShopApp {
             </div>
         `;
 
+        this.syncQuickViewUrl(product, selectedVariant);
         modalBody.scrollTop = 0;
         this.scheduleProductModalScrollbarUpdate();
 
@@ -1530,16 +1633,7 @@ class ShopApp {
     }
 
     attachProductRecommendationListeners() {
-        document.querySelectorAll('#productRecommendations .product-card').forEach(card => {
-            card.addEventListener('click', () => {
-                this.openProductModal(card.getAttribute('data-product-id'));
-            });
-            card.addEventListener('keydown', (e) => {
-                if (e.key !== 'Enter' && e.key !== ' ') return;
-                e.preventDefault();
-                card.click();
-            });
-        });
+        document.querySelectorAll('#productRecommendations .product-card').forEach(card => this.bindProductCard(card));
     }
 
     /**
@@ -1557,8 +1651,13 @@ class ShopApp {
     }
 
     hasVariantGallery(product) {
-        return (this.isStickerProduct(product) || this.isNeedleMinderProduct(product)) &&
-            (product.variants?.edges?.length || 0) > 1;
+        const variants = product.variants?.edges || [];
+        if (variants.length < 2) return false;
+        if (this.isStickerProduct(product) || this.isNeedleMinderProduct(product)) return true;
+        // A photo shared by two mesh sizes cannot safely select either one.
+        const photos = variants.map(({ node }) => node.image?.url?.split('?')[0]);
+        return variants.every(({ node }) => this.getVariantMeshSizes(node).length) &&
+            photos.every(Boolean) && new Set(photos).size === variants.length;
     }
 
     getProductGalleryImages(product) {
@@ -1647,7 +1746,7 @@ class ShopApp {
     }
 
     /**
-     * Stickers and needle minders share a desktop photo viewer with thumbnails.
+     * Designs with distinct variant images share a desktop viewer with thumbnails.
      * Other products keep the full-width image column. On mobile, both layouts
      * become a snap-scrolling strip with dots.
      */
@@ -1743,12 +1842,17 @@ class ShopApp {
      * or the list data hasn't been hydrated with it yet).
      */
     renderProductDescription(product) {
+        // Only correct the conflicting overall size in this listing's existing copy.
+        const description = product.descriptionHtml || product.description;
+        const copy = product.handle === 'serving-mind-your-business'
+            ? description?.replace(/overall canvas size is 8x8"/i, 'overall canvas size is 12″ × 12″')
+            : description;
         if (product.descriptionHtml) {
-            const html = this.superscriptTrademarks(product.descriptionHtml);
+            const html = this.superscriptTrademarks(copy);
             return `<div class="product-detail-description">${html}</div>`;
         }
         if (product.description) {
-            return `<div class="product-detail-description"><p>${this.escapeHtml(product.description)}</p></div>`;
+            return `<div class="product-detail-description"><p>${this.escapeHtml(copy)}</p></div>`;
         }
         return '';
     }
@@ -1917,17 +2021,18 @@ class ShopApp {
         if (this.activeModalProductId !== product.id) return;
         const variants = product.variants?.edges || [];
         const selectedVariant = variants.find(edge => edge.node.id === variantId)?.node;
-        if (!selectedVariant) return;
+        if (!selectedVariant && !(this.isStickerProduct(product) && variants.length > 1)) return;
         const detailPrice = document.getElementById('productDetailPrice');
         const variantPicker = document.getElementById('productVariantPicker');
         const purchaseActions = document.getElementById('productPurchaseActions');
         const restoreOptionFocus = variantPicker?.contains(document.activeElement);
         this.selectedProductVariantId = variantId;
+        if (this.quickViewActive) this.syncQuickViewUrl(product, selectedVariant);
 
         if (detailPrice) detailPrice.innerHTML = this.renderProductPriceDisplay(product, selectedVariant);
         if (variantPicker) variantPicker.innerHTML = this.renderProductVariantPicker(product, variants, selectedVariant);
         if (purchaseActions) {
-            purchaseActions.innerHTML = this.renderProductPurchaseActions(product, selectedVariant, true);
+            purchaseActions.innerHTML = this.renderProductPurchaseActions(product, selectedVariant, variants.length > 1);
             this.attachProductPurchaseActionListeners(product, selectedVariant);
         }
         this.attachProductVariantSelectionListeners(product, variants);
@@ -2142,7 +2247,8 @@ class ShopApp {
         return `
             <div class="product-detail-price-group">
                 <div class="product-detail-price ${isUnavailable ? 'product-detail-price-unavailable' : ''}">${price}</div>
-                ${this.renderStockStatus(selectedVariant)}
+                ${this.renderStockStatus(selectedVariant) || (selectedVariant?.availableForSale
+                    ? '<span class="canvas-available">In stock</span>' : '')}
             </div>
         `;
     }
@@ -2150,12 +2256,20 @@ class ShopApp {
     /**
      * Option pills ("Mesh Size": 13 Mesh / 18 Mesh), after the Shopify
      * theme's button-style variant picker. Sticker sheets keep their
-     * per-variant quantity list. Empty for single-variant products.
+     * per-variant quantity list. Single-mesh designs get a text summary.
      */
     renderProductVariantPicker(product, variants, selectedVariant) {
         const nodes = variants.map(edge => edge.node).filter(Boolean);
-        if (nodes.length < 2) {
-            return '';
+        if (nodes.length === 1) {
+            const mesh = this.getVariantMeshSizes(nodes[0])[0] || this.getProductMeshTag(product)?.match(/\d+/)?.[0];
+            if (!mesh) return '';
+            const size = this.getDesignSizes(product).get(mesh);
+            return `<p class="single-mesh"><strong>${mesh} mesh</strong>
+                <span data-design-mesh="${mesh}">${size ? this.escapeHtml(size) + ' design' : ''}</span></p>`;
+        }
+        if (!nodes.length) return '';
+        if (nodes.every(node => this.getVariantMeshSizes(node).length)) {
+            return this.renderMeshPicker(nodes, selectedVariant, this.getDesignSizes(product));
         }
 
         if (this.isStickerProduct(product)) {

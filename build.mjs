@@ -8,10 +8,12 @@
 // replaced and never needs bumping. vercel.json lets browsers keep a versioned
 // file for a year, which is only safe because the version changes whenever the
 // file does.
+import { fetchCatalog } from './tools/product-catalog.mjs';
+import { productPages } from './tools/product-pages.mjs';
 import { build } from 'esbuild';
 import { createHash } from 'node:crypto';
 import { copyFileSync, cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { join, relative, resolve, sep } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -58,7 +60,9 @@ function listFiles(dir) {
     });
 }
 
-export async function buildSite(outDir = join(root, 'dist')) {
+export async function buildSite(outDir = join(root, 'dist'), products) {
+    // Fetch and validate before replacing a previous local build.
+    const details = productPages(products ?? await fetchCatalog());
     const dist = resolve(outDir);
     rmSync(dist, { recursive: true, force: true });
     mkdirSync(dist, { recursive: true });
@@ -81,7 +85,18 @@ export async function buildSite(outDir = join(root, 'dist')) {
     }
     cpSync(join(root, 'images'), join(dist, 'images'), copyOpts);
 
+    for (const { path, html } of details) {
+        const page = path.slice(1) + '.html';
+        mkdirSync(dirname(join(dist, page)), { recursive: true });
+        writeFileSync(join(dist, page), html);
+        pages.push(page);
+    }
+    const urls = details.map(({ path }) => '  <url><loc>https://hausoftoots.com' + path + '</loc></url>');
+    const sitemap = join(dist, 'sitemap.xml');
+    writeFileSync(sitemap, readFileSync(sitemap, 'utf8').replace('</urlset>', [...urls, '</urlset>'].join('\n')));
+
     await build({
+        define: { __PRODUCT_ROUTES__: JSON.stringify(details.map(({ handle, path }) => [handle, path])) },
         entryPoints: minifyTargets.map(name => join(root, name)),
         outbase: root,
         outdir: dist,

@@ -1226,6 +1226,15 @@ body[data-title-collection] .series-copy .hero-title .highlight {
 }
 
 /* Product Card */
+a.product-card { color: inherit; text-decoration: none; }
+#fullProductLink {
+    display: inline-block;
+    color: white;
+    margin-top: 0.5rem;
+    text-underline-offset: 3px;
+    font-weight: 500;
+}
+
 .product-card {
     position: relative;
     isolation: isolate;
@@ -1597,7 +1606,7 @@ body[data-title-collection] .series-copy .hero-title .highlight {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: var(--spacing-md);
+    padding: 1rem 1.5rem;
     border-bottom: 1px solid var(--neutral-light);
 }
 
@@ -1774,7 +1783,64 @@ body[data-title-collection] .series-copy .hero-title .highlight {
 
 .cart-footer {
     border-top: 1px solid var(--neutral-light);
-    padding: var(--spacing-md);
+    padding: 1rem 1.5rem 1.5rem;
+}
+
+.cart-shipping {
+    --thread-color: var(--coral-primary);
+    --stitches: repeating-linear-gradient(90deg, #ffffffc9 0 6px, transparent 6px 10px) center / 100% 2px no-repeat;
+    margin-bottom: 0.875rem;
+}
+
+.cart-shipping-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.975rem;
+    line-height: 1.25;
+    font-weight: 500;
+    color: var(--neutral-dark);
+}
+
+.cart-shipping-label svg { flex-shrink: 0; color: var(--coral-dark); }
+.cart-shipping:not(.is-earned) .cart-shipping-check { display: none; }
+.cart-shipping.is-earned { --thread-color: var(--teal-contrast); }
+.cart-shipping.is-earned .cart-shipping-label,
+.cart-shipping.is-earned svg { color: var(--thread-color); }
+
+.cart-shipping progress {
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 10px;
+    margin-top: 0.5rem;
+    border: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--neutral-light);
+}
+
+.cart-shipping progress::-webkit-progress-bar { background: transparent; }
+.cart-shipping progress::-webkit-progress-value {
+    background: var(--stitches), var(--thread-color);
+    border-radius: inherit;
+}
+.cart-shipping progress::-moz-progress-bar {
+    background: var(--stitches), var(--thread-color);
+    border-radius: inherit;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .cart-shipping progress::-webkit-progress-value { transition: width 280ms ease; }
+}
+
+/* Leave space for the item controls on short screens and at high zoom. */
+@media (max-height: 760px) {
+    .cart-drawer-content { max-height: calc(100dvh - 80px); }
+    .cart-header, .cart-footer { padding: 0.75rem 1rem; }
+}
+@media (max-height: 540px) {
+    .cart-drawer-content { overflow-y: auto; }
+    .cart-body { flex: none; }
 }
 
 .cart-total {
@@ -1783,7 +1849,7 @@ body[data-title-collection] .series-copy .hero-title .highlight {
     align-items: center;
     font-size: 1.25rem;
     font-weight: 700;
-    margin-bottom: var(--spacing-md);
+    margin-bottom: var(--spacing-sm);
 }
 
 .cart-total-amount {
@@ -2732,6 +2798,68 @@ body[data-title-collection] .series-copy .hero-title .highlight {
 }
 
 
+/* Quick view and standalone canvases share the same size controls. */
+.product-modal {
+    --berry: var(--coral-ink);
+    --thread: #dccbc1;
+    --evergreen: #245d53;
+    --ink: var(--neutral-dark);
+}
+.product-detail-price-slot .product-detail-price-group {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+}
+.single-mesh { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+.single-mesh strong { color: var(--berry); font-weight: 600; }
+.single-mesh span:empty { display: none; }
+.canvas-available { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 500; color: var(--evergreen); }
+.canvas-available::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #508d6e; }
+.mesh-picker legend { font-size: 17px; font-weight: 600; margin-bottom: 8px; }
+.mesh-picker .product-detail-variant-options { grid-template-columns: 1fr 1fr; }
+.mesh-picker .product-detail-variant-pill {
+    position: relative;
+    padding: 11px 16px;
+    background: #fffdfa;
+    color: var(--ink);
+    font-size: 18px;
+    font-weight: 600;
+    border-color: var(--thread);
+    text-align: left;
+}
+.mesh-picker .product-detail-variant-pill small { display: block; font-size: 14px; font-weight: 400; margin-top: 2px; }
+.mesh-picker .product-detail-variant-pill:hover { border-color: var(--berry); }
+.mesh-picker .product-detail-variant-pill.selected {
+    background: #ffece8;
+    color: var(--berry);
+    border-color: var(--berry);
+    box-shadow: inset 0 0 0 1px currentColor;
+}
+.mesh-picker .product-detail-variant-pill.selected::after { content: '✓'; position: absolute; top: 10px; right: 13px; }
+
+.mesh-picker { container-type: inline-size; }
+.mesh-picker small:empty { display: none; }
+.mesh-picker .product-detail-variant-pill.unavailable:not(.selected) {
+    text-decoration: none;
+    color: #756963;
+}
+.product-modal .product-detail-buy-now {
+    background: #fffdfa;
+    color: var(--berry);
+    border: 1px solid var(--berry);
+}
+.product-modal .product-detail-buy-now:hover:not(:disabled) { background: #ffece8; }
+.product-modal .product-detail-stock-note:empty { display: none; }
+@container (max-width: 395px) {
+    .mesh-picker .product-detail-variant-pill { padding: 11px 8px; font-size: 16px; }
+    .mesh-picker .product-detail-variant-pill small { font-size: 13px; }
+    .mesh-picker .product-detail-variant-pill.selected::after { right: 8px; }
+}
+@container (max-width: 260px) {
+    .mesh-picker .product-detail-variant-options { grid-template-columns: 1fr; }
+}
+
 .product-detail-actions {
     display: flex;
     flex-direction: column;
@@ -3521,6 +3649,11 @@ body[data-title-collection] .series-copy .hero-title .highlight {
     .product-detail-quantity-value {
         min-width: 2rem;
     }
+
+    .product-modal .product-detail-actions { gap: 1rem; }
+    .product-modal .product-detail-quantity-btn { width: 36px; }
+    .product-modal .product-detail-quantity-value { min-width: 24px; }
+    .product-modal .product-detail-add-to-cart { flex-basis: 124px; padding-inline: 8px; }
 
     /* Larger steppers need their own row so long sticker names stay readable. */
     .product-detail-price-row-sticker {

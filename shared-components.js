@@ -193,6 +193,28 @@ const SharedComponents = {
     </footer>`;
     },
 
+    // Shopify's automatic U.S. shipping discount includes exactly $150.
+    freeShippingCents: 15000,
+
+    updateShippingProgress(total, currency) {
+        const meter = document.getElementById('cartShipping');
+        const cents = Math.round(total * 100);
+        meter.hidden = currency !== 'USD' || !Number.isFinite(cents) || cents <= 0;
+        if (meter.hidden) return;
+
+        const remaining = Math.max(0, this.freeShippingCents - cents);
+        const amount = (remaining / 100).toLocaleString('en-US', {
+            style: 'currency', currency, minimumFractionDigits: remaining % 100 ? 2 : 0
+        });
+        const message = remaining ? amount + ' more for free U.S. shipping' : 'You’ve unlocked free U.S. shipping!';
+        const label = document.getElementById('cartShippingMessage');
+        if (label.textContent !== message) label.textContent = message;
+        meter.classList.toggle('is-earned', remaining === 0);
+        const progress = document.getElementById('cartShippingProgress');
+        progress.value = this.freeShippingCents - remaining;
+        progress.setAttribute('aria-valuetext', message);
+    },
+
     cartDrawer() {
         return `
     <div id="cartDrawer" class="cart-drawer">
@@ -214,6 +236,17 @@ const SharedComponents = {
                 </div>
             </div>
             <div class="cart-footer" id="cartFooter" style="display: none;">
+                <div class="cart-shipping" id="cartShipping" hidden>
+                    <div class="cart-shipping-label">
+                        <svg width="22" height="19" viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                            <path d="M3 16H1V3h15v13H9m7-10h5l4 6v4h-2m-6 0h-2m5-10v6h5"/>
+                            <circle cx="6" cy="16" r="2.7"/><circle cx="20" cy="16" r="2.7"/>
+                            <path class="cart-shipping-check" d="m5 9 2.5 2.5L12 7"/>
+                        </svg>
+                        <span id="cartShippingMessage" role="status" aria-atomic="true"></span>
+                    </div>
+                    <progress id="cartShippingProgress" aria-label="Free U.S. shipping" value="0" max="${this.freeShippingCents}"></progress>
+                </div>
                 <div class="cart-total">
                     <span>Total:</span>
                     <span id="cartTotal" class="cart-total-amount">$0.00</span>

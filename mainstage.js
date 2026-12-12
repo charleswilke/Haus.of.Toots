@@ -92,7 +92,7 @@
         afterLaunch.forEach(element => { element.hidden = !launched; });
 
         if (launched) {
-            collectionLink.href = 'main-stage-collection.html';
+            collectionLink.href = '/main-stage';
         } else {
             collectionLink.removeAttribute('href');
             // Recheck the clock each minute, with an exact timer at the cutoff.

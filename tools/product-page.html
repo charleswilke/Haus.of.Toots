@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <base href="/">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{title}} | Haus of Toots</title>
+    <meta name="description" content="{{description}}">
+    <link rel="canonical" href="{{url}}">
+    <meta property="og:type" content="product">
+    <meta property="og:title" content="{{title}} | Haus of Toots">
+    <meta property="og:description" content="{{description}}">
+    <meta property="og:url" content="{{url}}">
+    <meta property="og:image" content="{{photo}}">
+    <meta property="og:image:alt" content="{{title}} by Haus of Toots">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="images/favicon.png">
+    <link rel="preconnect" href="https://haus-of-toots.myshopify.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.shopify.com">
+    <link rel="preload" href="images/fonts/chewy-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="images/fonts/winky-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="shop-styles.css">
+    <link rel="stylesheet" href="product-page.css">
+    <script type="application/ld+json">{{schema}}</script>
+</head>
+<body data-product-handle="{{handle}}" data-title-collection="{{theme}}">
+    <div id="shared-nav"></div>
+    <div id="shared-stitch-sidebar"></div>
+    <div id="shared-cursor-canvas"></div>
+    <script src="shared-components.js" defer></script>
+    <main class="canvas-page">
+        <nav class="canvas-crumbs" aria-label="Breadcrumb">
+            <a href="/">Shop</a><span aria-hidden="true">/</span><a href="{{collectionUrl}}">{{crumb}}</a><span aria-hidden="true">/</span><span aria-current="page">{{name}}</span>
+        </nav>
+        <article class="canvas-layout">
+            <div class="canvas-photos">
+                <div class="canvas-frame" style="--photo-ratio:{{ratio}}">
+                    <button class="canvas-zoom" type="button" aria-label="Enlarge product photo" disabled>
+                        <img id="canvasPhoto" src="{{photo}}" width="{{width}}" height="{{height}}" fetchpriority="high" alt="{{title}}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>
+                    </button>
+                </div>
+                <div class="canvas-thumbnails" role="group" aria-label="Product photos"></div>
+            </div>
+            <div class="canvas-info">
+                <div class="canvas-byline">
+                    <a href="{{collectionUrl}}">
+                        <svg viewBox="0 0 34 30" aria-hidden="true">{{icon}}</svg>
+                        {{collection}}
+                    </a>
+                    <button type="button" class="canvas-share" aria-label="Share this item" title="Share this item">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M6 10H4v11h16V10h-2"/></svg>
+                    </button>
+                    <span class="canvas-share-status" role="status"></span>
+                </div>
+                <h1>{{heading}}</h1>
+                <p class="canvas-kind">{{kind}}</p>
+                <div id="productDetailPrice" aria-live="polite"></div>
+                <p class="canvas-story">{{story}}</p>
+                <div class="canvas-order">
+                    <p class="canvas-loading" role="status">Checking options and availability…</p>
+                    <p class="canvas-error" role="alert" hidden>We couldn’t load this item. <a href="{{path}}">Try again</a> or <a href="{{collectionUrl}}">keep shopping</a>.</p>
+                    <div id="productVariantPicker"></div>
+                    <div id="productPurchaseActions"></div>
+                    <p class="canvas-shipping">
+                        <svg viewBox="0 0 26 22" aria-hidden="true"><path d="M3 16H1V3h15v13H9m7-10h5l4 6v4h-2m-6 0h-2m5-10v6h5"/><circle cx="6" cy="16" r="2.7"/><circle cx="20" cy="16" r="2.7"/></svg>
+                        Free U.S. shipping on $150+ orders
+                    </p>
+                </div>
+                {{details}}
+            </div>
+        </article>
+        {{neighbors}}
+    </main>
+    <div id="imageLightbox" class="image-lightbox">
+        <div class="lightbox-overlay"></div>
+        <button id="closeLightbox" class="lightbox-close" aria-label="Close lightbox">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button>
+        <button id="prevImage" class="lightbox-nav lightbox-prev" aria-label="Previous image">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+        </button>
+        <button id="nextImage" class="lightbox-nav lightbox-next" aria-label="Next image">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+        </button>
+        <div class="lightbox-content">
+            <img id="lightboxImage" src="" alt="" class="lightbox-image">
+            <div id="lightboxCaption" class="lightbox-caption"></div>
+        </div>
+    </div>
+
+    <div id="shared-footer"></div>
+    <div id="shared-cart-drawer"></div>
+
+    <script src="shopify-config.js?v=20260703" defer></script>
+    <script src="shopify.js?v=20261104b" defer></script>
+    <script src="shop-app.js?v=20261109a" defer></script>
+    <script src="product-page.js" defer></script>
+    <script src="script.js?v=20261007c" defer></script>
+</body>
+</html>

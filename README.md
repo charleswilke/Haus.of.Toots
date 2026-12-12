@@ -35,26 +35,23 @@ A charming, interactive website for Jessie Wilke's custom needlepoint canvas des
 
 ## Local Development
 
-No build process required! Simply:
-
-1. Clone this repository
-2. Open `index.html` in your browser
-3. Make changes and refresh to see updates
-
-For a better development experience with live reload, you can use a simple local server:
+Run the tests and build the storefront with Node.js 20 or newer.
 
 ```bash
-# Using Python
-python -m http.server 8000
-
-# Using Node.js (with http-server)
-npx http-server
-
-# Using PHP
-php -S localhost:8000
+npm ci
+npm test
+npm run build
 ```
 
-Then visit `http://localhost:8000` in your browser.
+Preview the generated `dist/` directory with clean URLs and the redirects and rewrites in `vercel.json`. Opening the source HTML directly skips product pages and asset versioning. A static preview uses the real Shopify catalog and checkout. Serverless routes under `api/` need a Vercel environment.
+
+### Product pages
+
+Each build reads the published Shopify catalog, renders product pages through `tools/product-page.html`, and generates the sitemap and grid links together. A failed or empty catalog read stops the build. Tests use offline fixtures.
+
+- Publish new products in Shopify and rebuild to create their URLs. Until then, the live grid still supports quick view. Rebuild after changing descriptions, featured photos or collections. Prices and purchasing options load from Shopify on each product page visit.
+- `tools/product-pages.mjs` assigns the collection path and short slug. Accessories take priority over Flash for cross-listed designs. Unassigned items use `/products/`. If a handle or primary collection changes, keep the old slug or add a permanent redirect in `vercel.json`.
+- The picker uses explicit design dimensions in Shopify descriptions. Overall canvas sizes belong in the details section. The shop-confirmed correction for Serving MIND YOUR BUSINESS lives in `shop-app.js` and `tools/product-pages.mjs` until the Shopify listing is corrected.
 
 ## Customization
 

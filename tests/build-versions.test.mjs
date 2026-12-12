@@ -3,6 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { fixtures } from './product-fixtures.mjs';
 
 import { buildSite, contentVersion, stampImageRefs, stampPageAssets } from '../build.mjs';
 
@@ -57,8 +58,29 @@ test('absolute, unknown and third-party references are left alone', () => {
 test('the built site references every local file by its content version', async () => {
     const dist = mkdtempSync(join(tmpdir(), 'hot-build-'));
     try {
-        const { pages, assets } = await buildSite(dist);
+        const { pages, assets } = await buildSite(dist, fixtures);
+        const sitemap = readFileSync(join(dist, 'sitemap.xml'), 'utf8');
+        const app = readFileSync(join(dist, 'shop-app.js'), 'utf8');
+        const productPages = pages.filter(page => page.includes('/'));
+        assert.equal(productPages.length, fixtures.length);
+        for (const page of productPages) {
+            const path = '/' + page.replace(/\.html$/, '');
+            assert.ok(sitemap.includes('<loc>https://hausoftoots.com' + path + '</loc>'));
+            assert.ok(app.includes(path));
+        }
         assert.ok(pages.includes('index.html'));
+        const canvas = 'village/costco-holiday.html';
+        assert.ok(pages.includes(canvas));
+        const html = readFileSync(join(dist, canvas), 'utf8');
+        const canonical = 'https://hausoftoots.com/village/costco-holiday';
+        assert.ok(html.includes('<base href="/">'));
+        assert.ok(html.includes(`rel="canonical" href="${canonical}"`));
+        assert.ok(html.includes(`property="og:url" content="${canonical}"`));
+        assert.ok(readFileSync(join(dist, 'sitemap.xml'), 'utf8').includes(`<loc>${canonical}</loc>`));
+        assert.ok(readFileSync(join(dist, 'village-expansion-series.html'), 'utf8').includes('<base href="/">'));
+        const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+        assert.equal(schema['@type'], 'Product');
+        assert.equal(schema.url, canonical);
         assert.ok(!pages.includes('gallery.html'), 'hidden pages are not published');
         assert.ok(!existsSync(join(dist, 'tools')), 'build tooling is not published');
 

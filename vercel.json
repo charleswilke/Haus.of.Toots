@@ -4,6 +4,11 @@
   "cleanUrls": true,
   "redirects": [
     {
+      "source": "/main-stage-collection",
+      "destination": "/main-stage",
+      "permanent": true
+    },
+    {
       "source": "/gallery",
       "destination": "/",
       "permanent": false
@@ -40,6 +45,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/main-stage",
+      "destination": "/main-stage-collection"
+    },
     {
       "source": "/flash",
       "destination": "/flash-sheet-series"

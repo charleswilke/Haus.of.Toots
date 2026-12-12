@@ -203,14 +203,7 @@ class HomeApp extends ShopApp {
             // Masonry sorts on this, so stamp it before the columns get rebuilt —
             // otherwise appended cards jump ahead of the ones already on screen.
             card.dataset.masonryOrder = String(start + i);
-            card.addEventListener('click', () => {
-                this.openProductModal(card.getAttribute('data-product-id'));
-            });
-            card.addEventListener('keydown', (e) => {
-                if (e.key !== 'Enter' && e.key !== ' ') return;
-                e.preventDefault();
-                card.click();
-            });
+            this.bindProductCard(card);
             grid.appendChild(card);
         });
 

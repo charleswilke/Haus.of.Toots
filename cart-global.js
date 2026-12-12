@@ -125,6 +125,7 @@ if (typeof cartManager !== 'undefined') {
             if (items.length > 0) {
                 cartFooter.style.display = 'block';
                 cartTotal.textContent = formatPrice(totalPrice.toString(), currency);
+                SharedComponents.updateShippingProgress(totalPrice, currency);
                 refreshCartInventoryUI();
             } else {
                 cartFooter.style.display = 'none';

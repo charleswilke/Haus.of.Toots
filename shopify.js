@@ -165,6 +165,25 @@ class ShopifyClient {
         return data.products.edges.map(edge => edge.node);
     }
 
+    // The detail page already has the related photos and links from the build.
+    async getRelatedPrices(ids) {
+        const data = await this.cachedFetch(`
+            query RelatedPrices($ids: [ID!]!) {
+                nodes(ids: $ids) {
+                    ... on Product {
+                        id
+                        availableForSale
+                        priceRange {
+                            minVariantPrice { amount currencyCode }
+                            maxVariantPrice { amount }
+                        }
+                    }
+                }
+            }
+        `, { ids });
+        return data.nodes.filter(Boolean);
+    }
+
     /**
      * Shopify's own "You may also like" picks for a product - the same
      * related-products list the storefront's product page shows. Returns
@@ -441,7 +460,7 @@ class ShopifyClient {
     /**
      * Get a single product by handle with full details
      */
-    async getProductByHandle(handle) {
+    async getProductByHandle(handle, { forceRefresh = false } = {}) {
         const query = `
             query GetProductByHandle($handle: String!) {
                 product(handle: $handle) {
@@ -508,7 +527,9 @@ class ShopifyClient {
             }
         `;
 
-        const data = await this.cachedFetch(query, { handle });
+        const data = forceRefresh
+            ? await this.fetch(query, { handle })
+            : await this.cachedFetch(query, { handle });
         return data.product;
     }
 

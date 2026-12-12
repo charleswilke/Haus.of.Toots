@@ -77,6 +77,7 @@ test('the public Returns form is embedded without the visitor’s Google session
 // production, where they fail silently. Page code belongs in a .js file.
 test('pages contain no inline scripts or inline event handlers', () => {
     const pages = readdirSync(root).filter(name => name.endsWith('.html'));
+    pages.push('tools/product-page.html');
     assert.ok(pages.length > 0);
 
     for (const page of pages) {
