@@ -361,7 +361,6 @@
 .mainstage-details h3 { margin: 0.8rem 0 0.25rem; font: 400 1.7rem/1.2 var(--font-display); }
 .mainstage-series { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
 .mainstage-series img { width: 100%; height: auto; border-radius: 14px; display: block; }
-.mainstage-collection-giving { margin-top: 1.5rem; padding-top: 0.75rem; border-top: 1px dashed #bba195; }
 
 @media (min-width: 1100px) {
     /* Center the compact copy group beside the photograph. */
@@ -427,7 +426,7 @@
 .mainstage-collection-copy {
     position: relative;
     z-index: 1;
-    padding: 2rem 2.5rem;
+    padding: 1.25rem 2.5rem;
 }
 
 .mainstage-collection-title {
@@ -440,11 +439,23 @@
     margin: 0 auto;
 }
 
+.mainstage-collection-giving {
+    margin-top: 0.5rem;
+    color: #3e214d;
+    font-size: 1.125rem;
+    font-weight: 400;
+    line-height: 1.35;
+    text-align: center;
+    text-wrap: balance;
+}
+
 @media (max-width: 700px) {
     .mainstage-collection-header { --mainstage-stripe-width: 24px; }
     .mainstage-collection-header .container { padding: 0 16px; }
-    .mainstage-collection-copy { padding: 2rem 0.9rem; }
+    .mainstage-collection-copy { padding: 1rem 0.9rem; }
     .mainstage-collection-title .mainstage-wordmark { width: min(100%, 260px); }
+    .mainstage-collection-giving { font-size: 1rem; }
+    .mainstage-collection-giving strong { display: block; }
 }
 
 @media (prefers-reduced-motion: reduce) {
