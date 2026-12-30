@@ -22,7 +22,7 @@
 }
 
 @media (min-width: 940px) {
-    .village-feature-section { padding-top: 2rem; }
+    .village-feature-section { padding-top: 1.375rem; }
 }
 
 /* The tab and the frame share a paper edge. The curved corners flare out
@@ -35,7 +35,7 @@
     width: fit-content;
     max-width: calc(100% - 2 * var(--curve));
     margin: 0 auto;
-    padding: 18px calc(34px + var(--star-width) + var(--star-gap)) 13px;
+    padding: 11px calc(34px + var(--star-width) + var(--star-gap)) 7px;
     border-radius: 34px 34px 0 0;
     background: var(--feature-paper);
     box-shadow: 0 -6px 12px #6141300a;
@@ -548,7 +548,7 @@
         --curve: 13px;
         --star-width: clamp(15px, 4.8vw, 24px);
         --star-gap: clamp(4px, 1.55vw, 9px);
-        padding: 13px calc(2.1vw + var(--star-width) + var(--star-gap)) 8px;
+        padding: 9px calc(2.1vw + var(--star-width) + var(--star-gap)) 5px;
         border-radius: 23px 23px 0 0;
     }
     .home-heading h1 { font-size: clamp(22px, 7.6vw, 40px); }
