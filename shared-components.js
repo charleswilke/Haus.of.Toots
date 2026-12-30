@@ -367,6 +367,14 @@ const SharedComponents = {
                 el.outerHTML = html;
             }
         });
+
+        // The homepage has its own headline. Reuse the shipping offer beside the logo.
+        const offer = document.querySelector('.home-free-shipping');
+        const tagline = document.querySelector('.nav-tagline');
+        if (offer && tagline) {
+            tagline.className = 'nav-shipping';
+            tagline.textContent = offer.textContent;
+        }
     }
 };
 

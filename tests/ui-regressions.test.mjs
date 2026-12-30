@@ -805,6 +805,13 @@ function holidayCanvas() {
         variants: { edges: variants }, images: { edges: variants.map(edge => ({ node: edge.node.image })) } };
 }
 
+test('product card headings show the full edition name even past 46 characters', () => {
+    const { app } = shop();
+    const title = 'Container Store Storefront Needlepoint Canvas (non-holiday version)';
+    const card = app.createProductCard({ ...holidayCanvas(), title });
+    assert.equal(card.match(/<h3 class="product-title"[^>]*>(.*?)<\/h3>/)?.[1], title);
+});
+
 test('only published product cards have real links and quick view uses a single history entry', async () => {
     const { app, context, document } = shop();
     const product = holidayCanvas();

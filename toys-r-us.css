@@ -16,7 +16,87 @@
 
 /* One shared frame, two equal storefronts. The Costco card keeps a clean,
    physical edge against the softer toy-catalog half. */
-.village-feature-section { padding: 0.75rem 0 1.5rem; }
+.village-feature-section {
+    --feature-paper: #fff8ed;
+    padding: 0.75rem 0 1.5rem;
+}
+
+@media (min-width: 940px) {
+    .village-feature-section { padding-top: 2rem; }
+}
+
+/* The tab and the frame share a paper edge. The curved corners flare out
+   just where the tab meets the two storefronts. */
+.home-heading {
+    --curve: 28px;
+    --star-width: 34px;
+    --star-gap: 19px;
+    position: relative;
+    width: fit-content;
+    max-width: calc(100% - 2 * var(--curve));
+    margin: 0 auto;
+    padding: 18px calc(34px + var(--star-width) + var(--star-gap)) 13px;
+    border-radius: 34px 34px 0 0;
+    background: var(--feature-paper);
+    box-shadow: 0 -6px 12px #6141300a;
+    text-align: center;
+}
+
+.home-heading::before,
+.home-heading::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    right: 100%;
+    width: var(--curve);
+    height: var(--curve);
+    background: radial-gradient(circle at 0 0, transparent calc(var(--curve) - 1px), var(--feature-paper) var(--curve));
+}
+
+.home-heading::after {
+    left: 100%;
+    right: auto;
+    transform: scaleX(-1);
+}
+
+.home-heading h1 {
+    position: relative;
+    color: #cb6ce6;
+    font: 400 clamp(35px, 4.4vw, 54px)/1.06 var(--font-display);
+    letter-spacing: -0.012em;
+    /* Give the bright fills a slightly darker edge against the cream paper. */
+    paint-order: stroke fill;
+    -webkit-text-stroke: 1.25px #a049b9;
+}
+
+.home-heading h1 span {
+    color: var(--coral-primary);
+    -webkit-text-stroke-color: #cf4059;
+}
+
+.home-heading h1::before,
+.home-heading h1::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: calc(100% + var(--star-gap));
+    width: var(--star-width);
+    aspect-ratio: 34 / 40;
+    background: url('images/heading-stars.svg') center / contain no-repeat;
+    transform: translateY(-50%);
+}
+
+.home-heading h1::after {
+    left: calc(100% + var(--star-gap));
+    right: auto;
+    transform: translateY(-50%) rotate(180deg);
+}
+
+.home-heading p {
+    margin-top: 5px;
+    color: #69474f;
+    font: 600 clamp(17px, 1.82vw, 22px)/1.15 var(--font-body);
+}
 
 .village-feature {
     --toys-pink: #bf466e;
@@ -25,9 +105,9 @@
     --costco-red: #ce2a2d;
     --costco-blue: #1258a0;
     overflow: visible;
-    border: 6px solid #fff8ed;
-    border-radius: 28px 5px 28px 5px;
-    background: #fff8ed;
+    border: 6px solid var(--feature-paper);
+    border-radius: 28px 28px 28px 5px;
+    background: var(--feature-paper);
     color: var(--toys-plum);
     box-shadow: 0 16px 34px #5a40361f, 0 5px 0 -2px #ff6b7a38;
 }
@@ -39,7 +119,7 @@
     flex-direction: column;
     min-width: 0;
     overflow: hidden;
-    border-radius: 22px 0 0 0;
+    border-radius: 16px 0 0 0;
     background: linear-gradient(#fff2dfdc, #fff2dfdc), url('images/paint-800.webp') center / cover;
 }
 
@@ -246,7 +326,7 @@
     gap: 0;
     padding: 30px 30px 20px;
     border-left: 1px dashed #cdb5be;
-    border-radius: 0 0 22px 0;
+    border-radius: 0 16px 22px 0;
     --costco-aisle: linear-gradient(115deg, #302a231a, #302a2333), url('images/costco-warehouse-bokeh.webp') center / cover;
     background: var(--costco-aisle);
     color: #233c59;
@@ -464,11 +544,21 @@
 }
 
 @media (max-width: 700px) {
+    .home-heading {
+        --curve: 13px;
+        --star-width: clamp(15px, 4.8vw, 24px);
+        --star-gap: clamp(4px, 1.55vw, 9px);
+        padding: 13px calc(2.1vw + var(--star-width) + var(--star-gap)) 8px;
+        border-radius: 23px 23px 0 0;
+    }
+    .home-heading h1 { font-size: clamp(22px, 7.6vw, 40px); }
+    .home-heading p { margin-top: 3px; font-size: clamp(15px, 4.6vw, 19px); }
+    .village-feature { border-radius: 22px 22px 22px 0; }
     .toys-ribbon { height: 66px; }
     .village-feature-section { padding-bottom: 1rem; }
     .village-feature-section > .container { padding-inline: 16px; }
     .village-feature-grid { grid-template-columns: minmax(0, 1fr); }
-    .costco-feature { order: -1; border-radius: 22px 0 0 0; }
+    .costco-feature { order: -1; border-radius: 16px 16px 0 0; }
     .toys-feature { border-radius: 0 0 22px 0; }
     .toys-copy { padding: 22px 24px 0; }
     .toys-title { font-size: clamp(36px, 17.5cqi, 86px); }

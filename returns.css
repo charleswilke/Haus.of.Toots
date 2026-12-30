@@ -1,19 +1,22 @@
 .returns-page {
     max-width: 56rem;
-    padding: clamp(1.75rem, 5vw, 4rem) clamp(1rem, 4vw, 2rem);
+    padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1rem, 4vw, 2rem) clamp(1.75rem, 5vw, 4rem);
     font-size: 1.0625rem;
     font-weight: 400;
 }
 
 .returns-heading {
     margin-bottom: clamp(1.25rem, 3vw, 2rem);
-    padding: clamp(1.25rem, 3.5vw, 2rem) clamp(0.75rem, 3vw, 1.5rem) 0.875rem;
+    padding: clamp(1.125rem, 2.5vw, 1.875rem) clamp(1.125rem, 3.5vw, 2.75rem);
+    background: #fffaf1;
+    border-width: 2px;
     text-align: center;
 }
 
 .returns-heading .section-title {
     color: var(--cocoa-warm);
-    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-size: clamp(1.8rem, 3.4vw, 2.55rem);
+    letter-spacing: 0.25px;
     margin-bottom: 0.25rem;
     text-wrap: balance;
 }
@@ -22,10 +25,51 @@
     color: #C9532C;
 }
 
+.returns-summary {
+    margin-top: 1em;
+    padding-top: 1em;
+    border-top: 2px dashed #ebc9b8;
+    text-align: left;
+    font-size: clamp(1rem, 1.7vw, 1.125rem);
+    line-height: 1.4;
+}
+
+.returns-summary h2 {
+    margin-bottom: var(--spacing-xs);
+    font: 400 1.7rem/1.15 var(--font-display);
+    color: var(--teal-contrast);
+}
+
+.returns-summary ul {
+    margin: 0.85em 0;
+    padding-left: 1.2em;
+}
+
+.returns-summary li::marker {
+    color: #c9435c;
+}
+
+.returns-summary li + li {
+    margin-top: 0.45em;
+}
+
+.returns-summary strong {
+    color: var(--cocoa-warm);
+    font-weight: 650;
+}
+
 .returns-jump-link {
     display: inline-block;
-    padding: 0.55rem 0.4rem;
+    margin-top: 1rem;
+    padding: 0.68em 1.4em;
+    border-radius: 1.6em;
+    background: var(--teal-contrast);
+    box-shadow: 0 3px 0 #124f55;
+    color: var(--white);
     font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
 }
 
 .returns-jump-link span {
@@ -33,8 +77,11 @@
     margin-left: 0.2em;
 }
 
-.returns-jump-link:hover {
-    text-decoration-thickness: 2px;
+.returns-jump-link:hover,
+.returns-jump-link:focus-visible {
+    background: #165960;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
 }
 
 .returns-policy {
@@ -78,7 +125,6 @@
     border-radius: 0 var(--border-radius) var(--border-radius) 0;
 }
 
-.returns-jump-link,
 .returns-policy p a,
 .returns-form-link {
     color: var(--coral-ink);

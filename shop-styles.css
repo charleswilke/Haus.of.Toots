@@ -108,6 +108,35 @@
     max-width: 200px;
 }
 
+.nav-shipping { display: none; }
+
+@media (min-width: 940px) {
+    .nav-shipping {
+        display: block;
+        margin-left: 1.5rem;
+        padding: 0.28rem 1rem;
+        color: #674384;
+        background: #f3eaf7;
+        border: 1px dashed #9e79b9;
+        border-radius: 1.5rem;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .top-nav:has(.nav-shipping) ~ .home-free-shipping { display: none; }
+}
+
+/* Keep the full offer and the existing link spacing on smaller desktops. */
+@media (min-width: 940px) and (max-width: 1023px) {
+    .nav-container:has(.nav-shipping) { padding-inline: 1rem; }
+    .nav-shipping {
+        margin-left: 1rem;
+        padding-inline: 0.625rem;
+        font-size: 0.875rem;
+    }
+}
+
 .home-free-shipping {
     position: relative;
     width: fit-content;
@@ -1317,12 +1346,13 @@ a.product-card { color: inherit; text-decoration: none; }
     color: var(--white);
 }
 
-/* Title row — keeps the out-of-stock badge inline with the product title */
+/* Let stock badges wrap below long titles without squeezing the edition name. */
 .product-title-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
-    gap: var(--spacing-sm);
+    gap: 0.25rem var(--spacing-sm);
 }
 
 .product-title-row .product-title {
@@ -1412,15 +1442,11 @@ a.product-card { color: inherit; text-decoration: none; }
     margin-bottom: 0;
     line-height: 1.12;
     letter-spacing: -0.02em;
-    display: -webkit-box;
-    line-clamp: 2;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    overflow-wrap: anywhere;
 }
 
 .product-card-footer {
-    margin-top: 0;
+    margin-top: auto;
     display: flex;
     align-items: baseline;
     justify-content: space-between;
@@ -2399,7 +2425,16 @@ a.product-card { color: inherit; text-decoration: none; }
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.75rem;
-    align-items: start;
+}
+
+/* Recommendations can be narrow on phones and beside the desktop gallery. */
+.product-detail-recommendations-grid .product-card {
+    container-type: inline-size;
+}
+
+@container (max-width: 11rem) {
+    .product-info { padding-inline: 0.3rem; }
+    .product-title { font-size: 1rem; }
 }
 
 /* Sticky add-to-cart pill, after the Shopify theme's: a cream pill 600px
